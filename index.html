@@ -1069,14 +1069,14 @@
           <h3>✦ الطلب والدفع</h3>
           <ul>
             <li>كاش عند الاستلام أو محفظة / إنستاباي.</li>
-            <li>الطلب على واتساب 01125736158.</li>
+            <li>الطلب على واتساب <span id="footerWaDisplay">01125736158</span>.</li>
           </ul>
         </div>
       </section>
     </main>
 
     <footer>
-      <strong>ElSaad Shop</strong> — السعد شوب • 01125736158
+      <strong>ElSaad Shop</strong> — السعد شوب • <span id="footerPhone">01125736158</span>
     </footer>
   </div>
 
@@ -1214,7 +1214,7 @@
       <div class="input-group" style="background:var(--bg-warm); padding:12px; border:1px solid var(--line); border-radius:12px; margin-top:16px;">
         <label>مزامنة الكتالوج للجميع (تصدير / استيراد JSON)</label>
         <p style="font-size:0.78rem; color:var(--ink-soft); margin-bottom:8px;">
-          لجعل المنتجات والخصومات ظاهرة للجميع في النسخة المنشورة، يمكنك نسخ JSON الكتالوج وتحديث `INITIAL_PRODUCTS` في الملف أو استيراده هنا.
+          يمكنك تعديل المنتجات والخصومات ورقم الواتساب مباشرة من ملف products.json في المستودع أو نسخ JSON هنا.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <button type="button" class="small-act" id="exportCatalogBtn">نسخ JSON المنتجات</button>
@@ -1231,7 +1231,8 @@
   <div class="toast-msg" id="toast"></div>
 
   <script>
-    const WA_PHONE = "201125736158";
+    let waPhone = "201125736158";
+    let currencyLabel = "ج.م";
     const LOGO_DEFAULT = "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png";
     const DEV_CODE = "2026";
     const K_PRODS = "elsaad_prods_v8";
@@ -1239,26 +1240,42 @@
     const K_ORDERS = "elsaad_orders_v8";
     const K_LOGO = "elsaad_logo_v8";
 
-    const WA_WELCOME = [
-      "أهلاً بك في *ElSaad Shop* (السعد شوب)",
-      "متخصصون في:",
-      "• جلاليب يدوي",
-      "• جلاليب مصري",
-      "",
-      "رابط المتجر: " + (window.location.href || ""),
-      "ابعتلنا اسم المنتج وهنرد عليك."
-    ].join("\n");
+    function formatDisplayPhone(phone) {
+      const digits = String(phone || "").replace(/\D+/g, "");
+      if (digits.startsWith("20") && digits.length === 12) {
+        return "0" + digits.slice(2);
+      }
+      return digits || "01125736158";
+    }
+
+    function buildWelcomeMsg() {
+      return [
+        "أهلاً بك في *ElSaad Shop* (السعد شوب)",
+        "متخصصون في:",
+        "• جلاليب يدوي",
+        "• جلاليب مصري",
+        "",
+        "رابط المتجر: " + (window.location.href || ""),
+        "ابعتلنا اسم المنتج وهنرد عليك."
+      ].join("\n");
+    }
 
     function makeWaLink(text) {
-      return "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(text);
+      return "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(text);
     }
 
     function initWaLinks() {
-      const url = makeWaLink(WA_WELCOME);
+      const url = makeWaLink(buildWelcomeMsg());
       const b = document.getElementById("bannerWaLink");
       const f = document.getElementById("floatWaLink");
       if (b) b.href = url;
       if (f) f.href = url;
+
+      const disp = formatDisplayPhone(waPhone);
+      const fp = document.getElementById("footerPhone");
+      const fwd = document.getElementById("footerWaDisplay");
+      if (fp) fp.textContent = disp;
+      if (fwd) fwd.textContent = disp;
     }
 
     const INITIAL_PRODUCTS = [
@@ -1315,14 +1332,15 @@
         ? p.images.filter(Boolean)
         : (p.image ? [p.image] : [LOGO_DEFAULT]);
       const orig = Math.max(1, Number(p.price) || 1);
-      const disc = Math.min(95, Math.max(0, Number(p.discount) || 0));
+      const rawDisc = Number(p.discount) || 0;
+      const disc = rawDisc > 0 && rawDisc < 1 ? Math.round(rawDisc * 100) : Math.min(95, Math.max(0, rawDisc));
       return {
         id: String(p.id || ("p_" + Date.now())),
         name: String(p.name || "منتج"),
         price: orig,
         discount: disc,
         category: String(p.category || "عام"),
-        desc: String(p.desc || ""),
+        desc: String(p.desc || p.description || ""),
         images: imgs.length ? imgs : [LOGO_DEFAULT]
       };
     }
@@ -1354,7 +1372,6 @@
     let products = readStore(K_PRODS, null);
     if (!Array.isArray(products) || products.length === 0) {
       products = INITIAL_PRODUCTS.map(normalizeProduct);
-      writeStore(K_PRODS, products);
     } else {
       products = products.map(normalizeProduct);
     }
@@ -1410,7 +1427,7 @@
       const imgUrl = getPrimaryImageLink(p);
       const prodUrl = getProductLink(p);
       const discText = p.discount > 0
-        ? (" (خصم " + p.discount + "% — السعر قبل الخصم: " + p.price + " ج.م)")
+        ? (" (خصم " + p.discount + "% — السعر قبل الخصم: " + p.price + " " + currencyLabel + ")")
         : "";
 
       const msg = [
@@ -1418,8 +1435,8 @@
         "طلب موديل جديد:",
         "• الموديل: *" + p.name + "*",
         "• القسم: " + p.category,
-        "• السعر: " + unitFinal + " ج.م" + discText,
-        "• الكمية: " + qty + " × " + unitFinal + " = *" + lineTotal + " ج.م*",
+        "• السعر: " + unitFinal + " " + currencyLabel + discText,
+        "• الكمية: " + qty + " × " + unitFinal + " = *" + lineTotal + " " + currencyLabel + "*",
         "• رابط صورة الموديل: " + imgUrl,
         "• رابط الموديل: " + prodUrl
       ].join("\n");
@@ -1577,13 +1594,13 @@
         if (p.discount > 0) {
           const oldEl = document.createElement("span");
           oldEl.className = "old-cost";
-          oldEl.textContent = Number(p.price).toLocaleString("ar-EG") + " ج.م";
+          oldEl.textContent = Number(p.price).toLocaleString("ar-EG") + " " + currencyLabel;
           priceStack.appendChild(oldEl);
         }
 
         const price = document.createElement("span");
         price.className = "card-cost";
-        price.textContent = finalPrice.toLocaleString("ar-EG") + " ج.م";
+        price.textContent = finalPrice.toLocaleString("ar-EG") + " " + currencyLabel;
         priceStack.appendChild(price);
 
         const addBtn = document.createElement("button");
@@ -1633,10 +1650,10 @@
 
       const finalPrice = getFinalPrice(galleryProduct);
       const discNote = galleryProduct.discount > 0
-        ? (" (خصم " + galleryProduct.discount + "% من " + galleryProduct.price + " ج.م)")
+        ? (" (خصم " + galleryProduct.discount + "% من " + galleryProduct.price + " " + currencyLabel + ")")
         : "";
       document.getElementById("galleryMeta").textContent =
-        "السعر: " + finalPrice + " ج.م" + discNote + " — " + galleryProduct.desc;
+        "السعر: " + finalPrice + " " + currencyLabel + discNote + " — " + galleryProduct.desc;
 
       const thumbsEl = document.getElementById("galleryThumbs");
       thumbsEl.innerHTML = "";
@@ -1726,7 +1743,7 @@
             h4.textContent = item.name;
             const span = document.createElement("span");
             const discLabel = item.discount > 0 ? (" (خصم " + item.discount + "%)") : "";
-            span.textContent = item.qty + " × " + item.price + " = " + (item.price * item.qty).toLocaleString("ar-EG") + " ج.م" + discLabel;
+            span.textContent = item.qty + " × " + item.price + " = " + (item.price * item.qty).toLocaleString("ar-EG") + " " + currencyLabel + discLabel;
             info.appendChild(h4);
             info.appendChild(span);
 
@@ -1759,7 +1776,7 @@
 
       const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       const totalEl = document.getElementById("cartTotal");
-      if (totalEl) totalEl.textContent = total.toLocaleString("ar-EG") + " ج.م";
+      if (totalEl) totalEl.textContent = total.toLocaleString("ar-EG") + " " + currencyLabel;
     }
 
     function sendCartToWhatsApp() {
@@ -1778,7 +1795,7 @@
         const discPart = item.discount > 0 ? (" [خصم " + item.discount + "%]") : "";
         return (
           (i + 1) + ". *" + item.name + "*" + discPart + "\n" +
-          "   الكمية والسعر: " + item.qty + " × " + item.price + " = *" + lineSum + " ج.م*\n" +
+          "   الكمية والسعر: " + item.qty + " × " + item.price + " = *" + lineSum + " " + currencyLabel + "*\n" +
           "   رابط الصورة: " + imgUrl + "\n" +
           "   رابط الموديل: " + prodUrl
         );
@@ -1790,7 +1807,7 @@
         "",
         lines.join("\n\n"),
         "",
-        "*الإجمالي النهائي: " + total + " ج.م*"
+        "*الإجمالي النهائي: " + total + " " + currencyLabel + "*"
       ].join("\n");
 
       orders.unshift({
@@ -1825,11 +1842,12 @@
       const title = document.getElementById("infoTitle");
       const body = document.getElementById("infoBody");
       body.innerHTML = "";
+      const dispPhone = formatDisplayPhone(waPhone);
 
       if (kind === "about") {
         title.textContent = "عن المتجر";
         const p = document.createElement("p");
-        p.textContent = "ElSaad Shop (السعد شوب) متخصص في الجلاليب اليدوي والجلاليب المصري. للتواصل: 01125736158.";
+        p.textContent = "ElSaad Shop (السعد شوب) متخصص في الجلاليب اليدوي والجلاليب المصري. للتواصل: " + dispPhone + ".";
         body.appendChild(p);
       } else if (kind === "payments") {
         title.textContent = "المدفوعات";
@@ -1867,7 +1885,7 @@
             const tot = document.createElement("div");
             tot.style.marginTop = "4px";
             tot.style.fontWeight = "800";
-            tot.textContent = "الإجمالي: " + o.total + " ج.م";
+            tot.textContent = "الإجمالي: " + o.total + " " + currencyLabel;
 
             box.appendChild(head);
             box.appendChild(list);
@@ -1932,8 +1950,7 @@
 
     function parseMultiUrls(rawText) {
       return String(rawText || "")
-        .split(/[
-,]+/)
+        .split(/\r?\n|,/)
         .map((s) => s.trim())
         .filter(Boolean);
     }
@@ -2044,9 +2061,9 @@
         const sub = document.createElement("div");
         sub.style.fontSize = "0.8rem";
         sub.style.color = "var(--ink-soft)";
-        const discInfo = p.discount > 0 ? (" • خصم " + p.discount + "% (" + getFinalPrice(p) + " ج.م)") : "";
+        const discInfo = p.discount > 0 ? (" • خصم " + p.discount + "% (" + getFinalPrice(p) + " " + currencyLabel + ")") : "";
         const imgInfo = " • " + ((p.images && p.images.length) || 1) + " صور";
-        sub.textContent = p.price + " ج.م • " + p.category + discInfo + imgInfo;
+        sub.textContent = p.price + " " + currencyLabel + " • " + p.category + discInfo + imgInfo;
         meta.appendChild(strong);
         meta.appendChild(sub);
 
@@ -2143,12 +2160,39 @@
       });
     }
 
+    async function loadExternalJsonIfAvailable() {
+      try {
+        const res = await fetch("./products.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return;
+
+        if (data.whatsapp) {
+          const cleaned = String(data.whatsapp).replace(/\D+/g, "");
+          if (cleaned) waPhone = cleaned;
+        }
+        if (data.currency) {
+          currencyLabel = String(data.currency).trim() || currencyLabel;
+        }
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          products = data.products.map(normalizeProduct);
+          writeStore(K_PRODS, products);
+        }
+
+        initWaLinks();
+        renderCats();
+        renderGrid();
+        refreshCart();
+      } catch (_) {}
+    }
+
     initWaLinks();
     applyLogo();
     bindUiEvents();
     renderCats();
     renderGrid();
     refreshCart();
+    loadExternalJsonIfAvailable();
   </script>
 </body>
 </html>
