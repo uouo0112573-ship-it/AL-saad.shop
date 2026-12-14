@@ -1,0 +1,24 @@
+{
+  "whatsapp": "201125736158",
+  "currency": "ج.م",
+  "products": [
+    {
+      "id": 1,
+      "name": "اسم المنتج الأول",
+      "category": "قسم 1",
+      "price": 500,
+      "discount": 50,
+      "image": "https://example.com/product1.jpg",
+      "description": "وصف مختصر للمنتج الأول"
+    },
+    {
+      "id": 2,
+      "name": "اسم المنتج الثاني",
+      "category": "قسم 2",
+      "price": 850,
+      "discount": 0,
+      "image": "https://example.com/product2.jpg",
+      "description": "وصف مختصر للمنتج الثاني"
+    }
+  ]
+}
