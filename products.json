@@ -2,17 +2,5 @@
   "whatsapp": "201125736158",
   "tiktok": "https://www.tiktok.com/@alsaadshop3?_r=1&_t=ZS-9CDyxrSoBtw",
   "currency": "ج.م",
-  "products": [
-    {
-      "id": "p2",
-      "name": "اسم المنتج الثاني",
-      "price": 850,
-      "discount": 0,
-      "category": "قسم 2",
-      "desc": "وصف مختصر للمنتج الثاني",
-      "images": [
-        "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80"
-      ]
-    }
-  ]
+  "products": []
 }
