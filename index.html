@@ -1161,6 +1161,19 @@
       </div>
 
       <div class="input-group" style="background:var(--bg-warm); padding:12px; border:1px solid var(--line); border-radius:12px;">
+        <label>الحفظ التلقائي للجميع عبر GitHub Token</label>
+        <p style="font-size:0.78rem; color:var(--ink-soft); margin-bottom:8px;">
+          اكتب GitHub Token مرة واحدة ليتم تحديث ملف <strong>products.json</strong> في المستودع (<strong>uouo0112573-ship-it/AL-saad.shop</strong>) تلقائياً عند إضافة أو تعديل أو حذف أي منتج.
+        </p>
+        <input type="password" id="ghTokenInput" placeholder="github_pat_... أو ghp_..." style="margin-bottom:8px;" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="small-act" id="saveGhTokenBtn">حفظ التوكن</button>
+          <button type="button" class="btn-ornate" id="syncNowBtn" style="padding:5px 12px; font-size:0.8rem;">نشر للكل الآن</button>
+          <span id="ghSyncStatus" style="font-size:0.78rem; font-weight:700; color:var(--roast);"></span>
+        </div>
+      </div>
+
+      <div class="input-group" style="background:var(--bg-warm); padding:12px; border:1px solid var(--line); border-radius:12px;">
         <label>تغيير اللوجو (رابط صورة أو ملف)</label>
         <input type="text" id="logoUrlInput" placeholder="https://..." style="margin-bottom:8px;" />
         <input type="file" id="logoFileInput" accept="image/*" style="margin-bottom:8px;" />
@@ -1214,7 +1227,7 @@
       <div class="input-group" style="background:var(--bg-warm); padding:12px; border:1px solid var(--line); border-radius:12px; margin-top:16px;">
         <label>مزامنة الكتالوج للجميع (تصدير / استيراد JSON)</label>
         <p style="font-size:0.78rem; color:var(--ink-soft); margin-bottom:8px;">
-          يمكنك تعديل المنتجات والخصومات ورقم الواتساب مباشرة من ملف products.json في المستودع أو نسخ JSON هنا.
+          يمكنك أيضاً نسخ JSON المنتجات أو استيراده يدوياً في أي وقت.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <button type="button" class="small-act" id="exportCatalogBtn">نسخ JSON المنتجات</button>
@@ -1233,12 +1246,17 @@
   <script>
     let waPhone = "201125736158";
     let currencyLabel = "ج.م";
+    const GH_OWNER = "uouo0112573-ship-it";
+    const GH_REPO = "AL-saad.shop";
+    const GH_BRANCH = "main";
+    const GH_FILE_PATH = "products.json";
     const LOGO_DEFAULT = "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png";
     const DEV_CODE = "2026";
     const K_PRODS = "elsaad_prods_v8";
     const K_CART = "elsaad_cart_v8";
     const K_ORDERS = "elsaad_orders_v8";
     const K_LOGO = "elsaad_logo_v8";
+    const K_GH_TOKEN = "elsaad_gh_token_v1";
 
     function formatDisplayPhone(phone) {
       const digits = String(phone || "").replace(/\D+/g, "");
@@ -1378,6 +1396,7 @@
 
     let cart = readStore(K_CART, []);
     let orders = readStore(K_ORDERS, []);
+    let ghToken = String(readStore(K_GH_TOKEN, "") || "").trim();
     let currentCat = "الكل";
     let searchTerm = "";
     let devUnlocked = false;
@@ -1392,7 +1411,91 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.remove("show"), 2000);
+      window._tt = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function setSyncStatus(msg, isError = false) {
+      const el = document.getElementById("ghSyncStatus");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? "var(--danger)" : "#157a3c";
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return window.btoa(bin);
+    }
+
+    async function syncProductsToGitHub(silentIfNoToken = true) {
+      const tokenInput = document.getElementById("ghTokenInput");
+      const token = String((tokenInput && tokenInput.value.trim()) || ghToken || "").trim();
+      if (!token) {
+        if (!silentIfNoToken) {
+          setSyncStatus("أدخل التوكن أولاً", true);
+          showToast("أدخل GitHub Token أولاً");
+        }
+        return false;
+      }
+
+      ghToken = token;
+      writeStore(K_GH_TOKEN, ghToken);
+      setSyncStatus("جاري الحفظ في المستودع...");
+
+      const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE_PATH;
+      const headers = {
+        "Authorization": "Bearer " + ghToken,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let existingSha = "";
+        const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(GH_BRANCH) + "&t=" + Date.now(), {
+          headers,
+          cache: "no-store"
+        });
+        if (getRes.ok) {
+          const fileInfo = await getRes.json();
+          if (fileInfo && fileInfo.sha) existingSha = fileInfo.sha;
+        }
+
+        const payloadObj = {
+          whatsapp: waPhone,
+          currency: currencyLabel,
+          products: products
+        };
+        const contentBase64 = utf8ToBase64(JSON.stringify(payloadObj, null, 2) + "\n");
+
+        const body = {
+          message: "Update products.json from ElSaad Shop admin",
+          content: contentBase64,
+          branch: GH_BRANCH
+        };
+        if (existingSha) body.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || ("HTTP " + putRes.status));
+        }
+
+        setSyncStatus("تم الحفظ في products.json للجميع");
+        showToast("تم الحفظ في المستودع وسيظهر للجميع");
+        return true;
+      } catch (err) {
+        setSyncStatus("تعذر الحفظ: " + (err && err.message ? err.message : "خطأ"), true);
+        showToast("تعذر الحفظ التلقائي في GitHub");
+        return false;
+      }
     }
 
     function applyLogo() {
@@ -1905,6 +2008,9 @@
 
     function openDevModalPanel() {
       renderAdminList();
+      const tokenInput = document.getElementById("ghTokenInput");
+      if (tokenInput) tokenInput.value = ghToken || "";
+      setSyncStatus(ghToken ? "التوكن محفوظ" : "لم يُحفظ توكن بعد");
       document.getElementById("catalogJsonBox").value = JSON.stringify(products, null, 2);
       document.getElementById("devModal").classList.add("open");
     }
@@ -2011,6 +2117,7 @@
       renderGrid();
       renderAdminList();
       document.getElementById("catalogJsonBox").value = JSON.stringify(products, null, 2);
+      await syncProductsToGitHub(true);
     }
 
     function startEdit(id) {
@@ -2027,7 +2134,7 @@
       document.getElementById("pDesc").value = p.desc;
     }
 
-    function removeProd(id) {
+    async function removeProd(id) {
       products = products.filter((p) => p.id !== id);
       writeStore(K_PRODS, products);
       renderCats();
@@ -2035,6 +2142,7 @@
       renderAdminList();
       document.getElementById("catalogJsonBox").value = JSON.stringify(products, null, 2);
       showToast("تم الحذف");
+      await syncProductsToGitHub(true);
     }
 
     function resetForm() {
@@ -2102,6 +2210,18 @@
       document.getElementById("resetProdFormBtn").addEventListener("click", resetForm);
       document.getElementById("prodForm").addEventListener("submit", handleSaveProduct);
 
+      document.getElementById("saveGhTokenBtn").addEventListener("click", () => {
+        const val = String(document.getElementById("ghTokenInput").value || "").trim();
+        ghToken = val;
+        writeStore(K_GH_TOKEN, ghToken);
+        setSyncStatus(ghToken ? "تم حفظ التوكن" : "تم مسح التوكن");
+        showToast(ghToken ? "تم حفظ التوكن" : "تم مسح التوكن");
+      });
+
+      document.getElementById("syncNowBtn").addEventListener("click", async () => {
+        await syncProductsToGitHub(false);
+      });
+
       document.getElementById("prevGalleryBtn").addEventListener("click", () => {
         galleryIndex -= 1;
         renderGalleryModal();
@@ -2126,7 +2246,7 @@
         showToast("تم نسخ JSON المنتجات");
       });
 
-      document.getElementById("importCatalogBtn").addEventListener("click", () => {
+      document.getElementById("importCatalogBtn").addEventListener("click", async () => {
         try {
           const parsed = JSON.parse(document.getElementById("catalogJsonBox").value);
           if (!Array.isArray(parsed)) throw new Error("not array");
@@ -2136,6 +2256,7 @@
           renderGrid();
           renderAdminList();
           showToast("تم استيراد المنتجات");
+          await syncProductsToGitHub(true);
         } catch (_) {
           showToast("صيغة JSON غير صحيحة");
         }
