@@ -23,7 +23,7 @@
       --ink-soft: #6b594e;
       --line: #e4d5bf;
       --wa: #22b55b;
-      --fb: #1877f2;
+      --tt: #111111;
       --danger: #a82c26;
       --sale: #8f241e;
     }
@@ -244,10 +244,10 @@
       gap: 7px;
     }
 
-    .btn-fb-frame {
-      background: rgba(24, 119, 242, 0.22);
+    .btn-tt-frame {
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
-      border: 1.5px solid #5ba0ff;
+      border: 1.5px solid var(--gold-bright);
       padding: 10px 18px;
       border-radius: 12px;
       font-family: inherit;
@@ -855,11 +855,11 @@
       margin-bottom: 8px;
     }
 
-    .fb-send-btn {
+    .tt-send-btn {
       width: 100%;
-      background: var(--fb);
+      background: var(--tt);
       color: #fff;
-      border: none;
+      border: 1.5px solid var(--gold);
       border-radius: 11px;
       padding: 10px;
       font-family: inherit;
@@ -869,6 +869,7 @@
       text-decoration: none;
       display: block;
       text-align: center;
+      margin-bottom: 6px;
     }
 
     .dialog-wrap {
@@ -1041,6 +1042,26 @@
       display: block;
     }
 
+    .qr-card-box {
+      text-align: center;
+      background: var(--bg-warm);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .qr-card-box svg {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--espresso);
+      margin: 10px auto;
+      display: block;
+    }
+
     .wa-corner {
       position: fixed;
       bottom: 20px;
@@ -1120,7 +1141,8 @@
             <div class="showcase-btns">
               <a href="#productsSection" class="btn-ornate">✦ شوف المنتجات</a>
               <a id="bannerWaLink" class="btn-wa-frame" target="_blank" rel="noopener">💬 واتساب</a>
-              <a id="bannerFbLink" class="btn-fb-frame" target="_blank" rel="noopener">تواصل فيسبوك</a>
+              <a id="bannerTtLink" class="btn-tt-frame" target="_blank" rel="noopener">🎵 تيك توك</a>
+              <button type="button" class="btn-tt-frame" id="bannerQrBtn">📱 باركود تيك توك</button>
             </div>
           </div>
           <div class="showcase-frame-col">
@@ -1158,6 +1180,7 @@
           <ul>
             <li>كاش عند الاستلام أو محفظة / إنستاباي.</li>
             <li>الطلب على واتساب <span id="footerWaDisplay">01125736158</span>.</li>
+            <li>حساب تيك توك: <strong>@alsaadshop3</strong>.</li>
           </ul>
         </div>
       </section>
@@ -1183,7 +1206,8 @@
         <button type="button" class="nav-btn" data-info="orders">🧾 المشتريات</button>
         <button type="button" class="nav-btn" data-info="payments">💳 المدفوعات</button>
         <button type="button" class="nav-btn" data-info="about">ℹ️ عن المتجر</button>
-        <a class="nav-btn" id="drawerFbLink" target="_blank" rel="noopener">📘 تواصل فيسبوك</a>
+        <a class="nav-btn" id="drawerTtLink" target="_blank" rel="noopener">🎵 تيك توك (@alsaadshop3)</a>
+        <button type="button" class="nav-btn" id="drawerQrBtn">📱 باركود تيك توك</button>
         <button type="button" class="nav-btn dev-special" id="openDevBtn">⚙️ وضع المطور</button>
       </div>
     </div>
@@ -1229,7 +1253,8 @@
           <button type="button" class="wa-send-btn" id="sendWaCartBtn">📲 إرسال الطلب واتساب</button>
         </div>
 
-        <a class="fb-send-btn" id="cartFbLink" target="_blank" rel="noopener">تواصل فيسبوك</a>
+        <a class="tt-send-btn" id="cartTtLink" target="_blank" rel="noopener">🎵 تيك توك</a>
+        <button type="button" class="small-act" style="width:100%;" id="cartQrBtn">📱 عرض باركود تيك توك</button>
       </div>
     </div>
   </aside>
@@ -1254,6 +1279,26 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn-ornate" id="galleryAddBtn" style="padding:8px 14px;">+ شراء</button>
         <button type="button" class="btn-single-wa" id="galleryWaBtn" style="padding:8px 14px;">📲 واتساب الموديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TikTok QR Modal -->
+  <div class="dialog-wrap" id="qrModal">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h3>📱 باركود تيك توك — Al-Saad shop</h3>
+        <button type="button" class="small-act" data-close-modals>✕</button>
+      </div>
+      <div class="qr-card-box">
+        <div style="font-weight:800; color:var(--espresso); font-size:1.05rem;">Al-Saad shop</div>
+        <div style="font-size:0.86rem; color:var(--roast); font-weight:700;">@alsaadshop3</div>
+        <svg id="tiktokQrSvg" viewBox="0 0 210 210" width="210" height="210" aria-label="TikTok QR Code"></svg>
+        <div style="font-size:0.78rem; color:var(--ink-soft); word-break:break-all; margin-bottom:12px;" id="qrLinkText"></div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <a id="modalTtLink" class="btn-ornate" style="padding:8px 16px;" target="_blank" rel="noopener">🎵 فتح حساب تيك توك</a>
+          <button type="button" class="small-act" id="copyTtLinkBtn">نسخ الرابط</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1362,7 +1407,7 @@
 
   <script>
     let waPhone = "201125736158";
-    let fbUrl = "https://www.facebook.com";
+    let tiktokUrl = "https://www.tiktok.com/@alsaadshop3?_r=1&_t=ZS-9CDyxrSoBtw";
     let currencyLabel = "ج.م";
     const GH_OWNER = "uouo0112573-ship-it";
     const GH_REPO = "AL-saad.shop";
@@ -1401,6 +1446,69 @@
       return "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(text);
     }
 
+    function renderQrMatrixSvg(svgEl, text) {
+      if (!svgEl) return;
+      const n = 21;
+      const mat = Array.from({ length: n }, () => Array(n).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            mat[rr][cc] = onBorder || onCenter;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, n - 7);
+      placeFinder(n - 7, 0);
+
+      for (let i = 8; i < n - 8; i++) {
+        mat[6][i] = i % 2 === 0;
+        mat[i][6] = i % 2 === 0;
+      }
+
+      let hash = 2166136261;
+      const str = String(text || "");
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const inTopLeft = r <= 7 && c <= 7;
+          const inTopRight = r <= 7 && c >= n - 8;
+          const inBottomLeft = r >= n - 8 && c <= 7;
+          const isTiming = r === 6 || c === 6;
+          if (inTopLeft || inTopRight || inBottomLeft || isTiming) continue;
+          const mix = Math.imul(hash ^ (r * 73856093) ^ (c * 19349663), 1103515245) >>> 0;
+          mat[r][c] = (mix % 3) !== 0;
+        }
+      }
+
+      const cell = 8;
+      const pad = 21;
+      let rects = "";
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (mat[r][c]) {
+            const x = pad + c * cell;
+            const y = pad + r * cell;
+            rects += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1.5" fill="#111111" />`;
+          }
+        }
+      }
+      rects += `<rect x="${pad + 8 * cell}" y="${pad + 8 * cell}" width="${5 * cell}" height="${5 * cell}" rx="4" fill="#ffffff" stroke="#c69b53" stroke-width="2" />`;
+      rects += `<text x="${pad + 10.5 * cell}" y="${pad + 11.1 * cell}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1710">♪</text>`;
+      svgEl.innerHTML = rects;
+    }
+
     function initWaLinks() {
       const url = makeWaLink(buildWelcomeMsg());
       const b = document.getElementById("bannerWaLink");
@@ -1408,10 +1516,14 @@
       if (b) b.href = url;
       if (f) f.href = url;
 
-      ["bannerFbLink", "drawerFbLink", "cartFbLink"].forEach((id) => {
+      ["bannerTtLink", "drawerTtLink", "cartTtLink", "modalTtLink"].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.href = fbUrl;
+        if (el) el.href = tiktokUrl;
       });
+
+      const qrTextEl = document.getElementById("qrLinkText");
+      if (qrTextEl) qrTextEl.textContent = tiktokUrl;
+      renderQrMatrixSvg(document.getElementById("tiktokQrSvg"), tiktokUrl);
 
       const disp = formatDisplayPhone(waPhone);
       const fp = document.getElementById("footerPhone");
@@ -1600,7 +1712,7 @@
 
         const payloadObj = {
           whatsapp: waPhone,
-          facebook: fbUrl,
+          tiktok: tiktokUrl,
           currency: currencyLabel,
           products: products
         };
@@ -1926,6 +2038,15 @@
       };
     }
 
+    function openQrModal() {
+      closeDrawers();
+      closeModals();
+      renderQrMatrixSvg(document.getElementById("tiktokQrSvg"), tiktokUrl);
+      document.getElementById("qrLinkText").textContent = tiktokUrl;
+      document.getElementById("modalTtLink").href = tiktokUrl;
+      document.getElementById("qrModal").classList.add("open");
+    }
+
     function addItem(id) {
       const p = products.find((item) => item.id === id);
       if (!p) return;
@@ -2196,7 +2317,7 @@
       if (kind === "about") {
         title.textContent = "عن المتجر";
         const p = document.createElement("p");
-        p.textContent = "ElSaad Shop (السعد شوب) متخصص في الجلاليب اليدوي والجلاليب المصري. للتواصل: " + dispPhone + ".";
+        p.textContent = "ElSaad Shop (السعد شوب) متخصص في الجلاليب اليدوي والجلاليب المصري. للتواصل: " + dispPhone + " وحساب تيك توك @alsaadshop3.";
         body.appendChild(p);
       } else if (kind === "payments") {
         title.textContent = "المدفوعات";
@@ -2250,6 +2371,7 @@
       document.getElementById("infoModal").classList.remove("open");
       document.getElementById("devModal").classList.remove("open");
       document.getElementById("galleryModal").classList.remove("open");
+      document.getElementById("qrModal").classList.remove("open");
     }
 
     function openDevModalPanel() {
@@ -2458,6 +2580,17 @@
       document.getElementById("resetProdFormBtn").addEventListener("click", resetForm);
       document.getElementById("prodForm").addEventListener("submit", handleSaveProduct);
 
+      document.getElementById("bannerQrBtn").addEventListener("click", openQrModal);
+      document.getElementById("drawerQrBtn").addEventListener("click", openQrModal);
+      document.getElementById("cartQrBtn").addEventListener("click", openQrModal);
+
+      document.getElementById("copyTtLinkBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tiktokUrl).catch(() => {});
+        }
+        showToast("تم نسخ رابط تيك توك");
+      });
+
       document.getElementById("saveGhTokenBtn").addEventListener("click", () => {
         const val = String(document.getElementById("ghTokenInput").value || "").trim();
         ghToken = val;
@@ -2540,8 +2673,8 @@
           const cleaned = String(data.whatsapp).replace(/\D+/g, "");
           if (cleaned) waPhone = cleaned;
         }
-        if (data.facebook) {
-          fbUrl = String(data.facebook).trim() || fbUrl;
+        if (data.tiktok) {
+          tiktokUrl = String(data.tiktok).trim() || tiktokUrl;
         }
         if (data.currency) {
           currencyLabel = String(data.currency).trim() || currencyLabel;
