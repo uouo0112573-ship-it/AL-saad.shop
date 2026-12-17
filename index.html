@@ -25,6 +25,7 @@
       --tt: #141619;
       --danger: #b3261e;
       --sale: #a61c1c;
+      --ok: #157a3c;
     }
 
     * {
@@ -535,6 +536,7 @@
       font-weight: 800;
       color: var(--ink);
       margin-bottom: 3px;
+      cursor: pointer;
     }
 
     .prod-desc {
@@ -729,7 +731,7 @@
       border-color: var(--navy);
     }
 
-    .nav-btn.dev-btn {
+    .nav-btn.login-btn {
       background: var(--navy);
       color: #ffffff;
       border-color: var(--navy);
@@ -890,7 +892,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 16px;
@@ -980,17 +982,33 @@
       color: var(--ink);
     }
 
+    .small-btn.ok {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+
     .small-btn.danger {
       background: var(--danger);
       color: #ffffff;
       border-color: var(--danger);
     }
 
+    /* Full Model Page Modal */
+    .model-page-hero {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
     .gallery-stage {
-      background: #0f172a;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      min-height: 260px;
+      min-height: 280px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -998,8 +1016,8 @@
     }
 
     .gallery-stage img {
-      max-width: 100%;
-      max-height: 340px;
+      width: 100%;
+      max-height: 420px;
       object-fit: contain;
       display: block;
     }
@@ -1020,8 +1038,8 @@
     }
 
     .gallery-thumb {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       border-radius: 7px;
       border: 1px solid var(--border);
       overflow: hidden;
@@ -1040,6 +1058,63 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .color-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .color-chip {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-chip.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .model-code-pill {
+      display: inline-block;
+      background: var(--gold-light);
+      color: var(--navy);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #eef4fb;
+      color: var(--navy);
+    }
+
+    .status-badge.delivered {
+      background: #e8f7ee;
+      color: var(--ok);
+    }
+
+    .status-badge.cancelled {
+      background: #fdecec;
+      color: var(--danger);
     }
 
     .qr-box {
@@ -1120,10 +1195,13 @@
         <div class="brand-sub">السعد شوب</div>
       </div>
     </a>
-    <button type="button" class="top-btn" id="cartOpenBtn">
-      <span>🛒 السلة</span>
-      <span class="cart-badge" id="cartCount">0</span>
-    </button>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="top-btn" id="topLoginBtn">تسجيل الدخول</button>
+      <button type="button" class="top-btn" id="cartOpenBtn">
+        <span>🛒 السلة</span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
   </header>
 
   <div class="search-band">
@@ -1203,12 +1281,12 @@
       <div class="nav-stack">
         <button type="button" class="nav-btn" data-nav="homeSection">الرئيسية</button>
         <button type="button" class="nav-btn" data-nav="productsSection">المنتجات</button>
-        <button type="button" class="nav-btn" data-info="orders">المشتريات</button>
+        <button type="button" class="nav-btn" data-info="orders">المشتريات وحالة الطلب</button>
         <button type="button" class="nav-btn" data-info="payments">المدفوعات</button>
         <button type="button" class="nav-btn" data-info="about">عن المتجر</button>
         <a class="nav-btn" id="drawerTtLink" target="_blank" rel="noopener">تيك توك (@alsaadshop3)</a>
         <button type="button" class="nav-btn" id="drawerQrBtn">باركود تيك توك</button>
-        <button type="button" class="nav-btn dev-btn" id="openDevBtn">وضع المطور</button>
+        <button type="button" class="nav-btn login-btn" id="openLoginBtn">تسجيل الدخول</button>
       </div>
     </div>
   </aside>
@@ -1251,7 +1329,7 @@
             <div class="coords-bar" id="mapCoordsNote">اضغط على الخريطة لتحديد الموقع</div>
           </div>
 
-          <button type="button" class="wa-send-btn" id="sendWaCartBtn">إرسال الطلب واتساب</button>
+          <button type="button" class="wa-send-btn" id="sendWaCartBtn">إرسال الطلب (جاري التوصيل)</button>
         </div>
 
         <a class="tt-send-btn" id="cartTtLink" target="_blank" rel="noopener">تيك توك</a>
@@ -1260,26 +1338,35 @@
     </div>
   </aside>
 
-  <!-- Gallery Modal -->
+  <!-- Full Model Page Modal -->
   <div class="dialog-wrap" id="galleryModal">
     <div class="dialog-box">
       <div class="dialog-head">
-        <h3 id="galleryTitle">صور الموديل</h3>
+        <h3 id="galleryTitle">صفحة الموديل</h3>
         <button type="button" class="small-btn" data-close-modals>✕</button>
       </div>
-      <div class="gallery-stage">
-        <img id="galleryMainImg" src="" alt="" />
+      <div class="model-page-hero">
+        <span class="model-code-pill" id="modelCodeBadge">كود المنتج: ---</span>
+        <div class="gallery-stage">
+          <img id="galleryMainImg" src="" alt="" />
+        </div>
+        <div class="gallery-nav">
+          <button type="button" class="small-btn" id="prevGalleryBtn">السابقة</button>
+          <span id="galleryCounter" style="font-size:0.78rem; font-weight:700;">1 / 1</span>
+          <button type="button" class="small-btn" id="nextGalleryBtn">التالية</button>
+        </div>
+        <div class="gallery-thumbs" id="galleryThumbs"></div>
       </div>
-      <div class="gallery-nav">
-        <button type="button" class="small-btn" id="prevGalleryBtn">السابقة</button>
-        <span id="galleryCounter" style="font-size:0.78rem; font-weight:700;">1 / 1</span>
-        <button type="button" class="small-btn" id="nextGalleryBtn">التالية</button>
+
+      <div id="modelColorsBlock" style="margin-bottom:8px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--navy);">الألوان / الموديلات المتاحة:</div>
+        <div class="color-chips" id="modelColorChips"></div>
       </div>
-      <div class="gallery-thumbs" id="galleryThumbs"></div>
-      <div id="galleryMeta" style="font-size:0.8rem; color:var(--ink-muted); margin-bottom:10px;"></div>
+
+      <div id="galleryMeta" style="font-size:0.82rem; color:var(--ink); margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-primary" id="galleryAddBtn">شراء</button>
-        <button type="button" class="btn-mini-wa" id="galleryWaBtn" style="padding:7px 12px; font-size:0.8rem;">واتساب الموديل</button>
+        <button type="button" class="btn-primary" id="galleryAddBtn">شراء الموديل</button>
+        <button type="button" class="btn-mini-wa" id="galleryWaBtn" style="padding:7px 12px; font-size:0.8rem;">تواصل واتساب</button>
       </div>
     </div>
   </div>
@@ -1304,7 +1391,7 @@
     </div>
   </div>
 
-  <!-- Info Modal -->
+  <!-- Info & Customer Orders Modal -->
   <div class="dialog-wrap" id="infoModal">
     <div class="dialog-box">
       <div class="dialog-head">
@@ -1315,32 +1402,42 @@
     </div>
   </div>
 
-  <!-- Developer Passcode Modal -->
+  <!-- Supervisor / Admin Login Modal -->
   <div class="dialog-wrap" id="devPassModal">
-    <div class="dialog-box" style="max-width:360px;">
+    <div class="dialog-box" style="max-width:390px;">
       <div class="dialog-head">
-        <h3>دخول وضع المطور</h3>
+        <h3>تسجيل الدخول للمشرفين</h3>
         <button type="button" class="small-btn" data-close-modals>✕</button>
       </div>
       <form id="devPassForm">
         <div class="input-group">
-          <label for="devPassInput">أدخل كود المطور</label>
-          <input type="password" id="devPassInput" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+          <label for="supIdInput">رقم المشرف الأساسي أو كود المشرف</label>
+          <input type="text" id="supIdInput" autocomplete="off" placeholder="01125736158 أو كود المشرف" required />
+        </div>
+        <div class="input-group">
+          <label for="devPassInput">كلمة السر</label>
+          <input type="password" id="devPassInput" autocomplete="off" placeholder="••••" required />
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button type="button" class="small-btn" data-close-modals>إلغاء</button>
-          <button type="submit" class="btn-primary">دخول</button>
+          <button type="submit" class="btn-primary">تسجيل الدخول</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Developer Admin Modal -->
+  <!-- Supervisor Dashboard Modal -->
   <div class="dialog-wrap" id="devModal">
     <div class="dialog-box">
       <div class="dialog-head">
-        <h3>إدارة المطور — ElSaad Shop</h3>
+        <h3>لوحة المشرفين — ElSaad Shop</h3>
         <button type="button" class="small-btn" data-close-modals>✕</button>
+      </div>
+
+      <!-- Orders Management -->
+      <div class="input-group" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px;">
+        <label>الطلبات وتأكيد التواصل مع المستخدم</label>
+        <div id="adminOrdersList"></div>
       </div>
 
       <!-- Categories Creator -->
@@ -1380,8 +1477,16 @@
       <form id="prodForm">
         <input type="hidden" id="editId" />
         <div class="input-group">
+          <label>كود المنتج (يُستخدم للتسليم وتأكيد الاستلام)</label>
+          <input type="text" id="pCode" placeholder="مثال: PROD-101 (يتم توليده تلقائياً إن تُرك فارغاً)" />
+        </div>
+        <div class="input-group">
           <label>اسم المنتج</label>
           <input type="text" id="pName" required />
+        </div>
+        <div class="input-group">
+          <label>الألوان / الموديلات المتاحة (مفصولة بفاصلة)</label>
+          <input type="text" id="pColors" placeholder="مثال: كحلي، أبيض، بيج أو لون واحد" />
         </div>
         <div class="input-group">
           <label>السعر الأصلي (ج.م)</label>
@@ -1412,7 +1517,7 @@
           <input type="file" id="pImgFiles" accept="image/*" multiple />
         </div>
         <div class="input-group">
-          <label>وصف بسيط</label>
+          <label>وصف الموديل</label>
           <textarea id="pDesc" rows="2" required></textarea>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1447,12 +1552,16 @@
     const GH_BRANCH = "main";
     const GH_FILE_PATH = "products.json";
     const LOGO_DEFAULT = "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png";
-    const DEV_CODE = "2026";
-    const K_PRODS = "elsaad_prods_v10";
-    const K_CATS = "elsaad_cats_v10";
-    const K_CART = "elsaad_cart_v10";
-    const K_ORDERS = "elsaad_orders_v10";
-    const K_LOGO = "elsaad_logo_v10";
+
+    const MAIN_SUP_PHONE = "01125736158";
+    const MAIN_SUP_PASS = "2007";
+    const SUP_CODES = ["2026", "2007", "ELSAAD2026"];
+
+    const K_PRODS = "elsaad_prods_v11";
+    const K_CATS = "elsaad_cats_v11";
+    const K_CART = "elsaad_cart_v11";
+    const K_ORDERS = "elsaad_orders_v11";
+    const K_LOGO = "elsaad_logo_v11";
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
 
@@ -1474,6 +1583,15 @@
       return digits || "01125736158";
     }
 
+    function toWhatsAppInternational(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D+/g, "");
+      if (!digits) return waPhone;
+      if (digits.startsWith("01") && digits.length === 11) {
+        return "20" + digits;
+      }
+      return digits;
+    }
+
     function buildWelcomeMsg() {
       return [
         "أهلاً بك في *ElSaad Shop* (السعد شوب)",
@@ -1486,8 +1604,9 @@
       ].join("\n");
     }
 
-    function makeWaLink(text) {
-      return "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(text);
+    function makeWaLink(text, targetPhone = null) {
+      const dest = targetPhone ? toWhatsAppInternational(targetPhone) : waPhone;
+      return "https://wa.me/" + dest + "?text=" + encodeURIComponent(text);
     }
 
     function renderQrMatrixSvg(svgEl, text) {
@@ -1576,16 +1695,25 @@
       if (fwd) fwd.textContent = disp;
     }
 
-    function normalizeProduct(p) {
+    function normalizeProduct(p, idx = 0) {
       const imgs = Array.isArray(p.images) && p.images.length
         ? p.images.filter(Boolean)
         : (p.image ? [p.image] : [LOGO_DEFAULT]);
       const orig = Math.max(1, Number(p.price) || 1);
       const rawDisc = Number(p.discount) || 0;
       const disc = rawDisc > 0 && rawDisc < 1 ? Math.round(rawDisc * 100) : Math.min(95, Math.max(0, rawDisc));
+      const cleanId = String(p.id || ("p_" + (Date.now() + idx)));
+      const rawCode = String(p.code || "").trim();
+      const code = rawCode || ("MD-" + cleanId.replace(/\D+/g, "").slice(-4).padStart(4, "1"));
+      const colorsArr = Array.isArray(p.colors)
+        ? p.colors.map((c) => String(c || "").trim()).filter(Boolean)
+        : String(p.colors || "").split(/,|،/).map((c) => c.trim()).filter(Boolean);
+
       return {
-        id: String(p.id || ("p_" + Date.now())),
+        id: cleanId,
+        code,
         name: String(p.name || "منتج"),
+        colors: colorsArr.length ? colorsArr : ["الموديل الأساسي"],
         price: orig,
         discount: disc,
         category: String(p.category || "عام"),
@@ -1622,7 +1750,7 @@
 
     const cachedProducts = readStore(K_PRODS, null);
     let products = Array.isArray(cachedProducts) && cachedProducts.length > 0
-      ? cachedProducts.map(normalizeProduct)
+      ? cachedProducts.map((item, i) => normalizeProduct(item, i))
       : [];
     let isInitialCatalogLoading = products.length === 0;
 
@@ -1645,11 +1773,12 @@
     let currentCat = "الكل";
     let currentSort = "default";
     let searchTerm = "";
-    let devUnlocked = false;
+    let supRole = null; // "main" | "code" | null
     let activeCardImgIndex = {};
 
     let galleryProduct = null;
     let galleryIndex = 0;
+    let selectedModelColor = "";
 
     let mapInstance = null;
     let mapMarker = null;
@@ -1670,7 +1799,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.remove("show"), 2000);
+      window._tt = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     function setSyncStatus(msg, isError = false) {
@@ -1732,7 +1861,7 @@
         const contentBase64 = utf8ToBase64(JSON.stringify(payloadObj, null, 2) + "\n");
 
         const body = {
-          message: "Update products.json from ElSaad Shop admin",
+          message: "Update products.json from ElSaad Shop",
           content: contentBase64,
           branch: GH_BRANCH
         };
@@ -1775,9 +1904,9 @@
       return base ? (base + "#product-" + encodeURIComponent(p.id)) : ("#product-" + encodeURIComponent(p.id));
     }
 
-    function getPrimaryImageLink(p) {
+    function getPrimaryImageLink(p, forceIdx = null) {
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
-      const idx = activeCardImgIndex[p.id] || 0;
+      const idx = forceIdx !== null ? forceIdx : (activeCardImgIndex[p.id] || 0);
       const chosen = imgs[idx] || imgs[0] || LOGO_DEFAULT;
       if (chosen.startsWith("data:")) {
         return getProductLink(p);
@@ -1785,11 +1914,12 @@
       return chosen;
     }
 
-    function sendSingleProductToWhatsApp(p, qty = 1) {
+    function sendSingleProductToWhatsApp(p, qty = 1, colorChoice = "") {
       const unitFinal = getFinalPrice(p);
       const lineTotal = unitFinal * qty;
       const imgUrl = getPrimaryImageLink(p);
       const prodUrl = getProductLink(p);
+      const chosenColor = colorChoice || (p.colors && p.colors[0]) || "الموديل الأساسي";
       const discText = p.discount > 0
         ? (" (خصم " + p.discount + "% — السعر قبل الخصم: " + p.price + " " + currencyLabel + ")")
         : "";
@@ -1797,17 +1927,32 @@
       const msg = [
         "أهلاً بك في *ElSaad Shop* (السعد شوب)",
         "طلب موديل جديد:",
+        "• كود المنتج: *" + p.code + "*",
         "• الموديل: *" + p.name + "*",
+        "• الشكل / اللون: *" + chosenColor + "*",
         "• القسم: " + p.category,
         "• السعر: " + unitFinal + " " + currencyLabel + discText,
         "• الكمية: " + qty + " × " + unitFinal + " = *" + lineTotal + " " + currencyLabel + "*",
-        "• رابط صورة الموديل: " + imgUrl,
+        "• صورة الموديل: " + imgUrl,
         "• رابط الموديل: " + prodUrl
       ].join("\n");
 
       orders.unshift({
+        id: "ord_" + Date.now(),
         date: new Date().toLocaleString("ar-EG"),
-        items: [{ id: p.id, name: p.name, price: unitFinal, origPrice: p.price, discount: p.discount, qty, image: imgUrl }],
+        status: "جاري التوصيل",
+        customer: { ...customerInfo },
+        items: [{
+          id: p.id,
+          code: p.code,
+          name: p.name,
+          color: chosenColor,
+          price: unitFinal,
+          origPrice: p.price,
+          discount: p.discount,
+          qty,
+          image: imgUrl
+        }],
         total: lineTotal
       });
       writeStore(K_ORDERS, orders);
@@ -1885,7 +2030,6 @@
       const matches = [];
       const seen = new Set();
 
-      // Match categories first (e.g., "بشت يدوي" -> opens list of all matching items)
       getAllCategories().forEach((cat) => {
         const low = cat.toLowerCase();
         if (low.includes(q) && !seen.has("cat:" + low)) {
@@ -1899,13 +2043,12 @@
         }
       });
 
-      // Match product keywords / names
       products.forEach((p) => {
         const name = String(p.name || "").trim();
         const cat = String(p.category || "").trim();
-        const words = [name, cat, ...name.split(/\s+/)].filter((w) => w.length >= 2);
+        const words = [name, cat, p.code, ...name.split(/\s+/)].filter((w) => w && w.length >= 2);
         words.forEach((w) => {
-          const clean = w.trim();
+          const clean = String(w).trim();
           const low = clean.toLowerCase();
           if (low.includes(q) && !seen.has("kw:" + low)) {
             seen.add("kw:" + low);
@@ -1967,8 +2110,10 @@
         const okQ =
           !q ||
           String(p.name || "").toLowerCase().includes(q) ||
+          String(p.code || "").toLowerCase().includes(q) ||
           String(p.desc || "").toLowerCase().includes(q) ||
-          String(p.category || "").toLowerCase().includes(q);
+          String(p.category || "").toLowerCase().includes(q) ||
+          (p.colors || []).some((c) => c.toLowerCase().includes(q));
         return okCat && okQ;
       });
 
@@ -2036,7 +2181,7 @@
 
         const countBadge = document.createElement("span");
         countBadge.className = "badge-imgs";
-        countBadge.textContent = imgs.length + " صور";
+        countBadge.textContent = p.code;
         imgWrap.appendChild(countBadge);
 
         const img = document.createElement("img");
@@ -2074,6 +2219,7 @@
         const title = document.createElement("h3");
         title.className = "prod-name";
         title.textContent = p.name;
+        title.addEventListener("click", () => openGallery(p.id, curIdx));
 
         const desc = document.createElement("p");
         desc.className = "prod-desc";
@@ -2085,7 +2231,7 @@
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
         viewBtn.className = "btn-mini";
-        viewBtn.textContent = "فتح الصور";
+        viewBtn.textContent = "صفحة الموديل";
         viewBtn.addEventListener("click", () => openGallery(p.id, curIdx));
 
         const singleWa = document.createElement("button");
@@ -2120,7 +2266,7 @@
         addBtn.className = "btn-buy";
         addBtn.textContent = "شراء";
         addBtn.addEventListener("click", () => {
-          addItem(p.id);
+          addItem(p.id, (p.colors && p.colors[0]) || "الموديل الأساسي");
           showDrawer("cartDrawer");
         });
 
@@ -2145,6 +2291,7 @@
       galleryProduct = p;
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
       galleryIndex = Math.min(imgs.length - 1, Math.max(0, startIdx));
+      selectedModelColor = (p.colors && p.colors[0]) || "الموديل الأساسي";
       renderGalleryModal();
       document.getElementById("galleryModal").classList.add("open");
     }
@@ -2157,6 +2304,8 @@
       galleryIndex = (galleryIndex + imgs.length) % imgs.length;
 
       document.getElementById("galleryTitle").textContent = galleryProduct.name;
+      document.getElementById("modelCodeBadge").textContent = "كود المنتج: " + galleryProduct.code;
+
       const mainImg = document.getElementById("galleryMainImg");
       mainImg.src = imgs[galleryIndex] || LOGO_DEFAULT;
       mainImg.alt = galleryProduct.name;
@@ -2164,12 +2313,34 @@
 
       document.getElementById("galleryCounter").textContent = (galleryIndex + 1) + " / " + imgs.length;
 
+      const colorsEl = document.getElementById("modelColorChips");
+      colorsEl.innerHTML = "";
+      const colorList = (galleryProduct.colors && galleryProduct.colors.length)
+        ? galleryProduct.colors
+        : ["الموديل الأساسي"];
+      if (!selectedModelColor || !colorList.includes(selectedModelColor)) {
+        selectedModelColor = colorList[0];
+      }
+      colorList.forEach((col) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "color-chip" + (col === selectedModelColor ? " active" : "");
+        chip.textContent = col;
+        chip.addEventListener("click", () => {
+          selectedModelColor = col;
+          renderGalleryModal();
+        });
+        colorsEl.appendChild(chip);
+      });
+
       const finalPrice = getFinalPrice(galleryProduct);
       const discNote = galleryProduct.discount > 0
         ? (" (خصم " + galleryProduct.discount + "% من " + galleryProduct.price + " " + currencyLabel + ")")
         : "";
-      document.getElementById("galleryMeta").textContent =
-        "القسم: " + galleryProduct.category + " • السعر: " + finalPrice + " " + currencyLabel + discNote + " — " + galleryProduct.desc;
+      document.getElementById("galleryMeta").innerHTML =
+        "<div><strong>القسم:</strong> " + galleryProduct.category + " • <strong>السعر:</strong> " + finalPrice + " " + currencyLabel + discNote + "</div>" +
+        "<div style='margin-top:4px;'><strong>الشكل المختار:</strong> " + selectedModelColor + "</div>" +
+        "<div style='margin-top:6px; color:var(--ink-muted);'>" + galleryProduct.desc + "</div>";
 
       const thumbsEl = document.getElementById("galleryThumbs");
       thumbsEl.innerHTML = "";
@@ -2190,13 +2361,14 @@
       });
 
       document.getElementById("galleryAddBtn").onclick = () => {
-        addItem(galleryProduct.id);
+        activeCardImgIndex[galleryProduct.id] = galleryIndex;
+        addItem(galleryProduct.id, selectedModelColor);
         closeModals();
         showDrawer("cartDrawer");
       };
       document.getElementById("galleryWaBtn").onclick = () => {
         activeCardImgIndex[galleryProduct.id] = galleryIndex;
-        sendSingleProductToWhatsApp(galleryProduct, 1);
+        sendSingleProductToWhatsApp(galleryProduct, 1, selectedModelColor);
       };
     }
 
@@ -2209,12 +2381,13 @@
       document.getElementById("qrModal").classList.add("open");
     }
 
-    function addItem(id) {
+    function addItem(id, colorChoice = "") {
       const p = products.find((item) => item.id === id);
       if (!p) return;
       const finalPrice = getFinalPrice(p);
       const imgLink = getPrimaryImageLink(p);
-      const found = cart.find((c) => c.id === id);
+      const chosenColor = colorChoice || (p.colors && p.colors[0]) || "الموديل الأساسي";
+      const found = cart.find((c) => c.id === id && (c.color || "") === chosenColor);
       if (found) {
         found.qty += 1;
         found.price = finalPrice;
@@ -2224,7 +2397,9 @@
       } else {
         cart.push({
           id: p.id,
+          code: p.code,
           name: p.name,
+          color: chosenColor,
           price: finalPrice,
           origPrice: p.price,
           discount: p.discount,
@@ -2237,9 +2412,8 @@
       showToast("تمت إضافة " + p.name);
     }
 
-    function stepQty(id, diff) {
-      const idx = cart.findIndex((c) => c.id === id);
-      if (idx === -1) return;
+    function stepQty(idx, diff) {
+      if (idx < 0 || idx >= cart.length) return;
       cart[idx].qty += diff;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       writeStore(K_CART, cart);
@@ -2261,13 +2435,13 @@
           empty.textContent = "السلة فارغة.";
           box.appendChild(empty);
         } else {
-          cart.forEach((item) => {
+          cart.forEach((item, idx) => {
             const row = document.createElement("div");
             row.className = "cart-card";
 
             const info = document.createElement("div");
             const h4 = document.createElement("h4");
-            h4.textContent = item.name;
+            h4.textContent = item.name + (item.color ? " (" + item.color + ")" : "");
             const span = document.createElement("span");
             const discLabel = item.discount > 0 ? (" (خصم " + item.discount + "%)") : "";
             span.textContent = item.qty + " × " + item.price + " = " + (item.price * item.qty).toLocaleString("ar-EG") + " " + currencyLabel + discLabel;
@@ -2280,7 +2454,7 @@
             const minusBtn = document.createElement("button");
             minusBtn.type = "button";
             minusBtn.textContent = "-";
-            minusBtn.addEventListener("click", () => stepQty(item.id, -1));
+            minusBtn.addEventListener("click", () => stepQty(idx, -1));
 
             const qtyStrong = document.createElement("strong");
             qtyStrong.textContent = String(item.qty);
@@ -2288,7 +2462,7 @@
             const plusBtn = document.createElement("button");
             plusBtn.type = "button";
             plusBtn.textContent = "+";
-            plusBtn.addEventListener("click", () => stepQty(item.id, 1));
+            plusBtn.addEventListener("click", () => stepQty(idx, 1));
 
             ctrl.appendChild(minusBtn);
             ctrl.appendChild(qtyStrong);
@@ -2411,23 +2585,24 @@
       const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       const lines = cart.map((item, i) => {
         const prodObj = products.find((x) => x.id === item.id);
+        const pCode = item.code || (prodObj ? prodObj.code : "MD-1000");
+        const pColor = item.color || (prodObj && prodObj.colors && prodObj.colors[0]) || "الموديل الأساسي";
         const imgUrl = (item.image && !item.image.startsWith("data:"))
           ? item.image
           : (prodObj ? getPrimaryImageLink(prodObj) : getProductLink({ id: item.id }));
-        const prodUrl = prodObj ? getProductLink(prodObj) : getProductLink({ id: item.id });
         const lineSum = item.price * item.qty;
         const discPart = item.discount > 0 ? (" [خصم " + item.discount + "%]") : "";
         return (
-          (i + 1) + ". *" + item.name + "*" + discPart + "\n" +
+          (i + 1) + ". *" + item.name + "* (" + pColor + ")" + discPart + "\n" +
+          "   كود المنتج: *" + pCode + "*\n" +
           "   الكمية والسعر: " + item.qty + " × " + item.price + " = *" + lineSum + " " + currencyLabel + "*\n" +
-          "   رابط الصورة: " + imgUrl + "\n" +
-          "   رابط الموديل: " + prodUrl
+          "   صورة الموديل: " + imgUrl
         );
       });
 
       const msg = [
         "أهلاً بك في *ElSaad Shop* (السعد شوب)",
-        "طلب جديد:",
+        "طلب جديد — الحالة: *جاري التوصيل*",
         "• الاسم: *" + customerInfo.name + "*",
         "• رقم التليفون: *" + customerInfo.phone + "*",
         "• العنوان بالتفصيل: " + customerInfo.address,
@@ -2439,13 +2614,173 @@
       ].join("\n");
 
       orders.unshift({
+        id: "ord_" + Date.now(),
         date: new Date().toLocaleString("ar-EG"),
+        status: "جاري التوصيل",
+        mapLink,
         customer: { ...customerInfo },
-        items: [...cart],
+        items: cart.map((c) => ({ ...c })),
         total
       });
       writeStore(K_ORDERS, orders);
+      showToast("تم تسجيل الطلب بحالة: جاري التوصيل");
       window.open(makeWaLink(msg), "_blank", "noopener");
+    }
+
+    function setCustomerOrderDecision(orderIdx, decision) {
+      const ord = orders[orderIdx];
+      if (!ord) return;
+      if (decision === "accept") {
+        if (ord.status === "تم التوصيل") {
+          showToast("الطلب تم توصيله بالفعل");
+          return;
+        }
+        ord.status = "جاري التوصيل";
+        writeStore(K_ORDERS, orders);
+        showToast("تم قبول ومتابعة الطلب (جاري التوصيل)");
+      } else if (decision === "cancel") {
+        ord.status = "ملغي من المستخدم";
+        writeStore(K_ORDERS, orders);
+        showToast("تم إلغاء الطلب");
+      }
+      openInfo("orders");
+    }
+
+    function confirmOrderFromSupervisor(orderIdx) {
+      const ord = orders[orderIdx];
+      if (!ord) return;
+      ord.status = "جاري التوصيل";
+      writeStore(K_ORDERS, orders);
+
+      const cust = ord.customer || {};
+      const itemsSummary = (ord.items || []).map((it, idx) => {
+        return (
+          (idx + 1) + ". الموديل: *" + it.name + "* | الشكل: *" + (it.color || "أساسي") + "* | كود: *" + (it.code || "---") + "*\n" +
+          "   صورة الموديل: " + (it.image || LOGO_DEFAULT)
+        );
+      }).join("\n");
+
+      const msg = [
+        "تم *تأكيد الطلب* من *ElSaad Shop* (السعد شوب)",
+        "حالة الطلب الآن: *جاري التوصيل*",
+        "• الاسم: *" + (cust.name || "عميل") + "*",
+        "• العنوان: " + (cust.address || "---"),
+        itemsSummary,
+        "• الإجمالي: *" + ord.total + " " + currencyLabel + "*"
+      ].join("\n");
+
+      renderAdminOrdersList();
+      showToast("تم تأكيد الطلب وفتح واتساب المستخدم");
+      window.open(makeWaLink(msg, cust.phone || waPhone), "_blank", "noopener");
+    }
+
+    function advanceOrderStage(orderIdx, nextStage) {
+      const ord = orders[orderIdx];
+      if (!ord) return;
+
+      if (nextStage === "تم التوصيل") {
+        const expectedCodes = (ord.items || []).map((i) => String(i.code || "").trim()).filter(Boolean);
+        const enteredCode = window.prompt("أدخل كود المنتج لتأكيد (تم التوصيل):");
+        if (!enteredCode) return;
+        const cleanEntered = enteredCode.trim();
+        if (expectedCodes.length > 0 && !expectedCodes.includes(cleanEntered)) {
+          showToast("كود المنتج غير مطابق لكود الطلب");
+          return;
+        }
+        ord.status = "تم التوصيل";
+        ord.deliveredCode = cleanEntered;
+        writeStore(K_ORDERS, orders);
+        renderAdminOrdersList();
+        showToast("تم تحديث الحالة إلى: تم التوصيل");
+
+        const cust = ord.customer || {};
+        const afterMsg = [
+          "مرحباً *" + (cust.name || "") + "*، تم *توصيل* طلبك بنجاح من *ElSaad Shop* (السعد شوب).",
+          "كود المنتج المؤكد: *" + cleanEntered + "*",
+          "نسعد بتواصلك معنا في أي وقت."
+        ].join("\n");
+        window.open(makeWaLink(afterMsg, cust.phone || waPhone), "_blank", "noopener");
+        return;
+      }
+
+      ord.status = nextStage;
+      writeStore(K_ORDERS, orders);
+      renderAdminOrdersList();
+      showToast("تم تحديث الحالة إلى: " + nextStage);
+    }
+
+    function renderAdminOrdersList() {
+      const wrap = document.getElementById("adminOrdersList");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      if (orders.length === 0) {
+        const p = document.createElement("div");
+        p.style.fontSize = "0.78rem";
+        p.style.color = "var(--ink-muted)";
+        p.textContent = "لا توجد طلبات مسجلة حالياً.";
+        wrap.appendChild(p);
+        return;
+      }
+
+      orders.forEach((o, idx) => {
+        const box = document.createElement("div");
+        box.className = "admin-row";
+        box.style.flexDirection = "column";
+        box.style.alignItems = "stretch";
+
+        const cust = o.customer || {};
+        const itemsText = (o.items || [])
+          .map((it) => it.name + " [" + (it.color || "أساسي") + "] • كود: " + (it.code || "---") + " (×" + it.qty + ")")
+          .join(" | ");
+
+        const topLine = document.createElement("div");
+        topLine.style.display = "flex";
+        topLine.style.justifyContent = "space-between";
+        topLine.style.alignItems = "center";
+        topLine.style.gap = "6px";
+        topLine.innerHTML =
+          "<strong>" + (cust.name || "عميل") + " (" + (cust.phone || "---") + ")</strong>" +
+          "<span class='status-badge'>" + (o.status || "جاري التوصيل") + "</span>";
+
+        const detailLine = document.createElement("div");
+        detailLine.style.fontSize = "0.74rem";
+        detailLine.style.color = "var(--ink-muted)";
+        detailLine.style.marginTop = "4px";
+        detailLine.textContent = "العنوان: " + (cust.address || "---") + " • " + itemsText;
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.flexWrap = "wrap";
+        actions.style.gap = "5px";
+        actions.style.marginTop = "8px";
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "small-btn ok";
+        confirmBtn.textContent = "تأكيد الطلب + واتساب المستخدم";
+        confirmBtn.addEventListener("click", () => confirmOrderFromSupervisor(idx));
+
+        const shipBtn = document.createElement("button");
+        shipBtn.type = "button";
+        shipBtn.className = "small-btn";
+        shipBtn.textContent = "جاري الشحن";
+        shipBtn.addEventListener("click", () => advanceOrderStage(idx, "جاري الشحن"));
+
+        const deliverBtn = document.createElement("button");
+        deliverBtn.type = "button";
+        deliverBtn.className = "small-btn";
+        deliverBtn.textContent = "تم التوصيل (بكود المنتج)";
+        deliverBtn.addEventListener("click", () => advanceOrderStage(idx, "تم التوصيل"));
+
+        actions.appendChild(confirmBtn);
+        actions.appendChild(shipBtn);
+        actions.appendChild(deliverBtn);
+
+        box.appendChild(topLine);
+        box.appendChild(detailLine);
+        box.appendChild(actions);
+        wrap.appendChild(box);
+      });
     }
 
     function showDrawer(id) {
@@ -2491,7 +2826,7 @@
         p.textContent = "الدفع كاش عند الاستلام أو محفظة / إنستاباي بعد تأكيد الطلب على واتساب.";
         body.appendChild(p);
       } else if (kind === "orders") {
-        title.textContent = "المشتريات";
+        title.textContent = "المشتريات وحالة الطلب";
         if (orders.length === 0) {
           const p = document.createElement("p");
           p.style.color = "var(--ink-muted)";
@@ -2507,27 +2842,54 @@
             box.style.marginBottom = "8px";
             box.style.background = "#f8fafc";
 
+            const st = o.status || "جاري التوصيل";
+            const badgeCls = st === "تم التوصيل"
+              ? "status-badge delivered"
+              : (st.includes("ملغي") ? "status-badge cancelled" : "status-badge");
+
             const head = document.createElement("div");
             head.style.display = "flex";
             head.style.justifyContent = "space-between";
+            head.style.alignItems = "center";
             head.style.fontSize = "0.78rem";
-            head.style.marginBottom = "3px";
-            head.innerHTML = "<strong>طلب #" + (orders.length - i) + "</strong><span>" + o.date + "</span>";
+            head.style.marginBottom = "4px";
+            head.innerHTML = "<strong>طلب #" + (orders.length - i) + "</strong><span class='" + badgeCls + "'>" + st + "</span>";
 
             const list = document.createElement("div");
             list.style.fontSize = "0.8rem";
             list.style.color = "var(--ink-muted)";
-            list.textContent = o.items.map((it) => it.name + " (×" + it.qty + ")").join("، ");
+            list.textContent = o.items.map((it) => it.name + (it.color ? " (" + it.color + ")" : "") + " • كود: " + (it.code || "---") + " (×" + it.qty + ")").join("، ");
 
             const tot = document.createElement("div");
-            tot.style.marginTop = "3px";
+            tot.style.marginTop = "4px";
             tot.style.fontWeight = "800";
             tot.style.fontSize = "0.82rem";
-            tot.textContent = "الإجمالي: " + o.total + " " + currencyLabel;
+            tot.textContent = "الإجمالي: " + o.total + " " + currencyLabel + (o.deliveredCode ? " • كود التسليم: " + o.deliveredCode : "");
+
+            const decRow = document.createElement("div");
+            decRow.style.display = "flex";
+            decRow.style.gap = "6px";
+            decRow.style.marginTop = "7px";
+
+            const acceptBtn = document.createElement("button");
+            acceptBtn.type = "button";
+            acceptBtn.className = "small-btn ok";
+            acceptBtn.textContent = "قبول الطلب";
+            acceptBtn.addEventListener("click", () => setCustomerOrderDecision(i, "accept"));
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "small-btn danger";
+            cancelBtn.textContent = "إلغاء الطلب";
+            cancelBtn.addEventListener("click", () => setCustomerOrderDecision(i, "cancel"));
+
+            decRow.appendChild(acceptBtn);
+            decRow.appendChild(cancelBtn);
 
             box.appendChild(head);
             box.appendChild(list);
             box.appendChild(tot);
+            box.appendChild(decRow);
             body.appendChild(box);
           });
         }
@@ -2641,6 +3003,7 @@
     function openDevModalPanel() {
       closeDrawers();
       closeModals();
+      renderAdminOrdersList();
       renderAdminCategoriesList();
       renderProductCategorySelect();
       renderAdminList();
@@ -2656,18 +3019,18 @@
       });
     }
 
-    function openDev() {
+    function openLoginModal() {
       closeDrawers();
       closeModals();
-      if (devUnlocked) {
+      if (supRole) {
         openDevModalPanel();
         return;
       }
       const passModal = document.getElementById("devPassModal");
-      const passInput = document.getElementById("devPassInput");
-      passInput.value = "";
+      document.getElementById("supIdInput").value = "";
+      document.getElementById("devPassInput").value = "";
       passModal.classList.add("open");
-      setTimeout(() => passInput.focus(), 60);
+      setTimeout(() => document.getElementById("supIdInput").focus(), 60);
     }
 
     function fileToCompressedData(file, maxSide = 720, quality = 0.72) {
@@ -2726,7 +3089,12 @@
     async function handleSaveProduct(e) {
       e.preventDefault();
       const id = document.getElementById("editId").value;
+      const codeInput = String(document.getElementById("pCode").value || "").trim();
       const name = document.getElementById("pName").value.trim();
+      const colorsRaw = String(document.getElementById("pColors").value || "").trim();
+      const colors = colorsRaw
+        ? colorsRaw.split(/,|،/).map((c) => c.trim()).filter(Boolean)
+        : ["الموديل الأساسي"];
       const price = Number(document.getElementById("pPrice").value);
       const discount = Math.min(95, Math.max(0, Number(document.getElementById("pDiscount").value) || 0));
       const category = document.getElementById("pCat").value.trim();
@@ -2757,7 +3125,9 @@
           const finalImages = combinedImages.length > 0 ? combinedImages : existingImgs;
           products[idx] = normalizeProduct({
             ...products[idx],
+            code: codeInput || products[idx].code,
             name,
+            colors,
             price,
             discount,
             category,
@@ -2768,9 +3138,12 @@
         showToast("تم تعديل المنتج");
       } else {
         const finalImages = combinedImages.length > 0 ? combinedImages : [LOGO_DEFAULT];
+        const newId = "p_" + Date.now();
         products.unshift(normalizeProduct({
-          id: "p_" + Date.now(),
+          id: newId,
+          code: codeInput || ("MD-" + String(Date.now()).slice(-4)),
           name,
+          colors,
           price,
           discount,
           category,
@@ -2796,7 +3169,9 @@
       if (!p) return;
       document.getElementById("formHeading").textContent = "تعديل: " + p.name;
       document.getElementById("editId").value = p.id;
+      document.getElementById("pCode").value = p.code || "";
       document.getElementById("pName").value = p.name;
+      document.getElementById("pColors").value = (p.colors || []).join("، ");
       document.getElementById("pPrice").value = p.price;
       document.getElementById("pDiscount").value = p.discount || 0;
       document.getElementById("pCat").value = p.category;
@@ -2838,7 +3213,7 @@
 
         const meta = document.createElement("div");
         const strong = document.createElement("strong");
-        strong.textContent = p.name;
+        strong.textContent = p.name + " (" + p.code + ")";
         const sub = document.createElement("div");
         sub.style.fontSize = "0.74rem";
         sub.style.color = "var(--ink-muted)";
@@ -2876,8 +3251,9 @@
     function bindUiEvents() {
       document.getElementById("menuOpenBtn").addEventListener("click", () => showDrawer("menuDrawer"));
       document.getElementById("cartOpenBtn").addEventListener("click", () => showDrawer("cartDrawer"));
+      document.getElementById("topLoginBtn").addEventListener("click", openLoginModal);
+      document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
       document.getElementById("backdrop").addEventListener("click", closeDrawers);
-      document.getElementById("openDevBtn").addEventListener("click", openDev);
       document.getElementById("confirmOrderBtn").addEventListener("click", openCheckoutForm);
       document.getElementById("locateMeBtn").addEventListener("click", locateCustomerGps);
       document.getElementById("sendWaCartBtn").addEventListener("click", sendCartToWhatsApp);
@@ -2894,12 +3270,22 @@
 
       document.getElementById("devPassForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const entered = String(document.getElementById("devPassInput").value || "").trim();
-        if (entered === DEV_CODE) {
-          devUnlocked = true;
+        const supId = String(document.getElementById("supIdInput").value || "").trim();
+        const passVal = String(document.getElementById("devPassInput").value || "").trim();
+
+        const isMainSupervisor = supId === MAIN_SUP_PHONE && passVal === MAIN_SUP_PASS;
+        const isCodeSupervisor = SUP_CODES.includes(supId) && (passVal === MAIN_SUP_PASS || passVal === supId);
+
+        if (isMainSupervisor) {
+          supRole = "main";
+          showToast("تم تسجيل الدخول كمشرف أساسي");
+          openDevModalPanel();
+        } else if (isCodeSupervisor) {
+          supRole = "code";
+          showToast("تم تسجيل الدخول كمشرف");
           openDevModalPanel();
         } else {
-          showToast("الكود غير صحيح");
+          showToast("بيانات تسجيل الدخول غير صحيحة");
           document.getElementById("devPassInput").select();
         }
       });
@@ -2995,7 +3381,7 @@
             customCategories = parsed.categories.map((c) => String(c || "").trim()).filter(Boolean);
             writeStore(K_CATS, customCategories);
           }
-          products = list.map(normalizeProduct);
+          products = list.map((item, i) => normalizeProduct(item, i));
           isInitialCatalogLoading = false;
           writeStore(K_PRODS, products);
           renderCats();
@@ -3083,7 +3469,7 @@
         changed = true;
       }
       if (Array.isArray(data.products) && data.products.length > 0) {
-        products = data.products.map(normalizeProduct);
+        products = data.products.map((item, i) => normalizeProduct(item, i));
         writeStore(K_PRODS, products);
         changed = true;
       }
