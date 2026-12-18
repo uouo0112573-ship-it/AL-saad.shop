@@ -16,4 +16,22 @@
     "بشوت",
     "جلاليب مصري",
     "جلاليب يدوي"
-  
+  ],
+  "products": [
+    {
+      "id": "p_handmade_1",
+      "name": "جلابية يدوي تطريز خاص",
+      "colors": [
+        "كحلي غامق",
+        "بني"
+      ],
+      "price": 1200,
+      "discount": 15,
+      "category": "جلاليب يدوي",
+      "desc": "تفاصيل يدوية دقيقة مع قصة مريحة.",
+      "images": [
+        "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png"
+      ]
+    }
+  ]
+}
