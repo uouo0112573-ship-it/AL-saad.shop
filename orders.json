@@ -84,7 +84,7 @@
       "orderCode": "ORD-322823I",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٢:٥٤:٤٢ ص",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "محمد علي",
         "phone": "‪+201092045022‬",
