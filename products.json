@@ -17,52 +17,5 @@
     "جلاليب مصري",
     "جلاليب يدوي"
   ],
-  "products": [
-    {
-      "id": "p_bousht_1",
-      "name": "بشت يدوي فاخر",
-      "colors": [
-        "كحلي",
-        "أسود",
-        "بيج"
-      ],
-      "price": 1450,
-      "discount": 10,
-      "category": "بشوت",
-      "desc": "بشت يدوي بتطريز متقن وخامة مريحة للمناسبات.",
-      "images": [
-        "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png"
-      ]
-    },
-    {
-      "id": "p_galabeya_1",
-      "name": "جلابية مصري كلاسيك",
-      "colors": [
-        "أبيض",
-        "رمادي"
-      ],
-      "price": 850,
-      "discount": 0,
-      "category": "جلاليب مصري",
-      "desc": "جلابية قطنية عملية للبس اليومي.",
-      "images": [
-        "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png"
-      ]
-    },
-    {
-      "id": "p_handmade_1",
-      "name": "جلابية يدوي تطريز خاص",
-      "colors": [
-        "كحلي غامق",
-        "بني"
-      ],
-      "price": 1200,
-      "discount": 15,
-      "category": "جلاليب يدوي",
-      "desc": "تفاصيل يدوية دقيقة مع قصة مريحة.",
-      "images": [
-        "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png"
-      ]
-    }
-  ]
+  "products": []
 }
