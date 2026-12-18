@@ -526,23 +526,6 @@
       try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
 
-    let products = readStore(K_PRODS, []).map((p, i) => normalizeProduct(p, i));
-    let customCategories = readStore(K_CATS, []);
-    let cart = readStore(K_CART, []);
-    let orders = readStore(K_ORDERS, []);
-    let usedOrderCodes = readStore(K_USED_CODES, []);
-    let extraSupervisors = readStore(K_SUPS, []);
-    let ghToken = String(readStore(K_GH_TOKEN, "") || "").trim();
-    let ordersEndpoint = String(readStore(K_ORDERS_ENDPOINT, "") || DEFAULT_ORDERS_ENDPOINT).trim();
-    let customerInfo = readStore(K_CUSTOMER, { name: "", phone: "", address: "", lat: 28.1099, lng: 30.7503 });
-    let loggedInSupervisor = readStore(K_SUP_SESSION, null);
-
-    let currentPage = 1, currentCat = "الكل", currentSort = "default", searchTerm = "", orderSearchTerm = "";
-    let selectedOrderCode = orders[0] ? orders[0].orderCode : "";
-    let activeDetailProduct = null, activeDetailImgIdx = 0, activeDetailColor = "";
-    let mapInstance = null, mapMarker = null;
-    let pollTimer = null;
-
     function normalizeProduct(p, idx = 0) {
       const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean) : (p.image ? [p.image] : [LOGO_DEFAULT]);
       const orig = Math.max(1, Number(p.price) || 1);
@@ -562,6 +545,57 @@
         images: imgs.length ? imgs : [LOGO_DEFAULT]
       };
     }
+
+    const DEFAULT_PRODUCTS = [
+      normalizeProduct({
+        id: "p_bousht_1",
+        name: "بشت يدوي فاخر",
+        colors: ["كحلي", "أسود", "بيج"],
+        price: 1450,
+        discount: 10,
+        category: "بشوت",
+        images: [LOGO_DEFAULT],
+        desc: "بشت يدوي بتطريز متقن وخامة مريحة للمناسبات."
+      }, 0),
+      normalizeProduct({
+        id: "p_galabeya_1",
+        name: "جلابية مصري كلاسيك",
+        colors: ["أبيض", "رمادي"],
+        price: 850,
+        discount: 0,
+        category: "جلاليب مصري",
+        images: [LOGO_DEFAULT],
+        desc: "جلابية قطنية عملية للبس اليومي."
+      }, 1),
+      normalizeProduct({
+        id: "p_handmade_1",
+        name: "جلابية يدوي تطريز خاص",
+        colors: ["كحلي غامق", "بني"],
+        price: 1200,
+        discount: 15,
+        category: "جلاليب يدوي",
+        images: [LOGO_DEFAULT],
+        desc: "تفاصيل يدوية دقيقة مع قصة مريحة."
+      }, 2)
+    ];
+
+    let products = readStore(K_PRODS, []).map((p, i) => normalizeProduct(p, i));
+    if (!products.length) products = DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i));
+    let customCategories = readStore(K_CATS, []);
+    let cart = readStore(K_CART, []);
+    let orders = readStore(K_ORDERS, []);
+    let usedOrderCodes = readStore(K_USED_CODES, []);
+    let extraSupervisors = readStore(K_SUPS, []);
+    let ghToken = String(readStore(K_GH_TOKEN, "") || "").trim();
+    let ordersEndpoint = String(readStore(K_ORDERS_ENDPOINT, "") || DEFAULT_ORDERS_ENDPOINT).trim();
+    let customerInfo = readStore(K_CUSTOMER, { name: "", phone: "", address: "", lat: 28.1099, lng: 30.7503 });
+    let loggedInSupervisor = readStore(K_SUP_SESSION, null);
+
+    let currentPage = 1, currentCat = "الكل", currentSort = "default", searchTerm = "", orderSearchTerm = "";
+    let selectedOrderCode = orders[0] ? orders[0].orderCode : "";
+    let activeDetailProduct = null, activeDetailImgIdx = 0, activeDetailColor = "";
+    let mapInstance = null, mapMarker = null;
+    let pollTimer = null;
 
     function getFinalPrice(p) {
       const orig = Number(p.price) || 0;
@@ -609,6 +643,25 @@
         reader.onerror = () => resolve("");
         reader.readAsDataURL(f);
       }))).then((arr) => arr.filter(Boolean));
+    }
+
+    function buildWhatsAppOrderMessage(order) {
+      const itemsText = (order.items || [])
+        .map((it) => `• ${it.name}${it.color ? ` (${it.color})` : ""} × ${it.qty} = ${Number(it.price || 0) * Number(it.qty || 1)} ${currencyLabel}`)
+        .join("\n");
+
+      return [
+        "مرحباً بك من ElSaad Shop (السعد شوب)",
+        "تأكيد الطلب:",
+        `الاسم: ${order.customer?.name || ""}`,
+        `رقم الطلب: ${order.orderCode || ""}`,
+        `حالة الطلب: ${order.status || "جاري التوصيل"}`,
+        "المنتجات:",
+        itemsText || "• حسب الفاتورة",
+        `الإجمالي: ${order.total || 0} ${currencyLabel}`,
+        `العنوان: ${order.customer?.address || ""}`,
+        "يرجى تأكيد جاهزيتك للاستلام أو الرد على هذه الرسالة."
+      ].join("\n");
     }
 
     function mergeOrders(incoming) {
@@ -911,7 +964,12 @@
         row.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${o.customer.name} (${o.customer.phone}) • ${o.orderCode}</strong><span class="status-badge ${o.status === "تم التوصيل" ? "delivered" : ""}">${o.status}</span></div><div style="font-size:0.74rem;color:var(--ink-muted);margin:4px 0;">${o.customer.address} • ${o.total} ${currencyLabel}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="small-btn ok" data-act="confirm">تأكيد</button><button type="button" class="small-btn wa" data-act="wa">واتساب</button><button type="button" class="small-btn" data-act="ship">جاري الشحن</button><button type="button" class="small-btn" data-act="done">تم التوصيل</button><button type="button" class="small-btn" data-act="track">فتح المتابعة</button></div>`;
         const upd = async (st, conf = false) => { o.status = st; if (conf) o.supConfirmed = true; writeStore(K_ORDERS, orders); await postToCloud({ action: "upsert", order: o }); renderSupStats(); renderAdminOrdersList(); renderOrderPage(); };
         row.querySelector('[data-act="confirm"]').onclick = () => upd("مؤكد", true);
-        row.querySelector('[data-act="wa"]').onclick = () => { const ph = String(o.customer.phone || "").replace(/\D+/g, ""); window.open(`https://wa.me/${ph.startsWith("01") ? "20" + ph : ph}?text=${encodeURIComponent("تم تأكيد طلبك " + o.orderCode + " من ElSaad Shop")}`, "_blank"); };
+        row.querySelector('[data-act="wa"]').onclick = () => {
+          const ph = String(o.customer?.phone || "").replace(/\D+/g, "");
+          const normalizedPhone = ph.startsWith("01") ? "20" + ph : ph;
+          const msg = encodeURIComponent(buildWhatsAppOrderMessage(o));
+          window.open(`https://wa.me/${normalizedPhone}?text=${msg}`, "_blank");
+        };
         row.querySelector('[data-act="ship"]').onclick = () => upd("جاري الشحن");
         row.querySelector('[data-act="done"]').onclick = () => upd("تم التوصيل");
         row.querySelector('[data-act="track"]').onclick = () => openOrderPage(o.orderCode);
@@ -1033,12 +1091,12 @@
           const data = await res.json();
           if (Array.isArray(data.products) && data.products.length) { products = data.products.map((p, i) => normalizeProduct(p, i)); writeStore(K_PRODS, products); }
           if (Array.isArray(data.categories)) { customCategories = data.categories; writeStore(K_CATS, customCategories); }
+          renderCats(); renderGrid();
         }
       } catch (_) {}
-      renderCats(); renderGrid();
     }
 
-    applyLogo(); updateAuthButtons(); bindEvents(); refreshCart(); loadCatalog(); pullFromCloud(false);
+    applyLogo(); updateAuthButtons(); bindEvents(); refreshCart(); renderCats(); renderGrid(); loadCatalog(); pullFromCloud(false);
     if (window.location.hash === "#admin" && loggedInSupervisor) openSupervisorPage();
   </script>
 </body>
