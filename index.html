@@ -46,7 +46,6 @@
       line-height: 1.5;
     }
 
-    /* Top Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -124,7 +123,6 @@
       border-radius: 99px;
     }
 
-    /* Search Bar */
     .search-band {
       background: var(--navy);
       padding: 10px 12px;
@@ -255,7 +253,6 @@
       white-space: nowrap;
     }
 
-    /* Views */
     .page-view {
       display: none;
       max-width: 1140px;
@@ -392,7 +389,6 @@
       cursor: pointer;
     }
 
-    /* Strictly 2 models side-by-side */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -605,7 +601,6 @@
       border-color: var(--navy);
     }
 
-    /* Product Page & Order Page */
     .detail-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -703,7 +698,6 @@
       border-color: var(--navy);
     }
 
-    /* Timeline Tracker on Order Page */
     .track-steps {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -728,7 +722,6 @@
       color: var(--ok);
     }
 
-    /* Supervisor Page */
     .sup-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -801,7 +794,6 @@
       padding-right: 14px;
     }
 
-    /* Drawers & Modals */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -1222,7 +1214,6 @@
     </div>
   </div>
 
-  <!-- PAGE 1: Storefront Catalog Page -->
   <main class="page-view active" id="storePage">
     <section class="store-banner">
       <div>
@@ -1264,7 +1255,6 @@
     </section>
   </main>
 
-  <!-- PAGE 2: Dedicated Product Page -->
   <section class="page-view" id="productPage">
     <div class="detail-card">
       <div class="detail-top-bar">
@@ -1295,7 +1285,6 @@
     </div>
   </section>
 
-  <!-- PAGE 3: Dedicated Order Tracking & Update Page -->
   <section class="page-view" id="orderPage">
     <div class="detail-card">
       <div class="detail-top-bar">
@@ -1322,7 +1311,6 @@
     </div>
   </section>
 
-  <!-- PAGE 4: Dedicated Supervisor / Admin Page -->
   <section class="page-view" id="supervisorPage">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
       <div>
@@ -1342,7 +1330,6 @@
       <button type="button" class="sup-tab-btn" data-sup-tab="supervisorsTab">إضافة المشرفين</button>
     </div>
 
-    <!-- Tab 1: Orders Confirmation -->
     <div class="sup-panel active" id="ordersTab">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <h3 style="font-size:0.92rem; font-weight:800; color:var(--navy);">تأكيد الطلبات ومتابعة حالة التسليم</h3>
@@ -1354,7 +1341,6 @@
       <div id="adminOrdersList"></div>
     </div>
 
-    <!-- Tab 2: Add Product & Categories -->
     <div class="sup-panel" id="addTab">
       <h3 style="font-size:0.92rem; font-weight:800; color:var(--navy); margin-bottom:10px;">إضافة منتج جديد وقسم</h3>
 
@@ -1414,7 +1400,6 @@
       </form>
     </div>
 
-    <!-- Tab 3: Edit / Delete Products & Categories & Sync -->
     <div class="sup-panel" id="editTab">
       <h3 style="font-size:0.92rem; font-weight:800; color:var(--navy); margin-bottom:10px;">تعديل المنتجات والأقسام</h3>
 
@@ -1479,7 +1464,7 @@
       </div>
 
       <div class="input-group" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px;">
-        <label>رابط استقبال طلبات كل الأجهزة (Webhook / Apps Script اختياري)</label>
+        <label>رابط استقبال طلبات كل الأجهزة (Google Apps Script)</label>
         <input type="url" id="ordersEndpointInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:6px;" />
         <button type="button" class="small-btn" id="saveOrdersEndpointBtn">حفظ رابط الطلبات</button>
       </div>
@@ -1498,7 +1483,6 @@
       <div id="adminList"></div>
     </div>
 
-    <!-- Tab 4: Supervisors Management -->
     <div class="sup-panel" id="supervisorsTab">
       <h3 style="font-size:0.92rem; font-weight:800; color:var(--navy); margin-bottom:10px;">إضافة وإدارة المشرفين</h3>
       <form id="addSupForm" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px;">
@@ -1526,7 +1510,6 @@
 
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Right Menu Drawer -->
   <aside class="side-panel panel-right" id="menuDrawer">
     <div class="panel-head">
       <h3>القائمة</h3>
@@ -1544,7 +1527,6 @@
     </div>
   </aside>
 
-  <!-- Left Cart Drawer -->
   <aside class="side-panel panel-left" id="cartDrawer">
     <div class="panel-head">
       <h3>سلة التسوق</h3>
@@ -1588,7 +1570,6 @@
     </div>
   </aside>
 
-  <!-- Info Modal -->
   <div class="dialog-wrap" id="infoModal">
     <div class="dialog-box">
       <div class="dialog-head">
@@ -1599,7 +1580,6 @@
     </div>
   </div>
 
-  <!-- Login Modal -->
   <div class="dialog-wrap" id="loginModal">
     <div class="dialog-box" style="max-width:380px;">
       <div class="dialog-head">
@@ -1634,6 +1614,7 @@
     const GH_FILE_PATH = "products.json";
     const GH_ORDERS_PATH = "orders.json";
     const LOGO_DEFAULT = "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png";
+    const DEFAULT_ORDERS_ENDPOINT = "https://script.google.com/macros/s/AKfycby_BOCbx4lMPS95CKSYYaLgbxx9SfveRqJU03YUi29GeuLQH-EMj--7DHsnN_fpkQaK/exec";
 
     const MAIN_SUP_ID = "01125736158";
     const MAIN_SUP_PASS = "2007";
@@ -1660,6 +1641,7 @@
     });
 
     const storeMem = {};
+    let storageQuotaWarned = false;
     function readStore(key, fallback) {
       try {
         const raw = window.localStorage.getItem(key);
@@ -1674,7 +1656,10 @@
       try {
         window.localStorage.setItem(key, JSON.stringify(val));
       } catch (_) {
-        showToast("مساحة التخزين ممتلئة، استخدم روابط صور مباشرة");
+        if (!storageQuotaWarned) {
+          storageQuotaWarned = true;
+          showToast("مساحة المتصفح ممتلئة، الإرسال مستمر عبر السحابة");
+        }
       }
     }
 
@@ -1694,7 +1679,7 @@
     let usedOrderCodes = readStore(K_USED_CODES, []);
     let extraSupervisors = readStore(K_SUPS, []);
     let ghToken = String(readStore(K_GH_TOKEN, "") || "").trim();
-    let ordersEndpoint = String(readStore(K_ORDERS_ENDPOINT, "") || "").trim();
+    let ordersEndpoint = String(readStore(K_ORDERS_ENDPOINT, "") || DEFAULT_ORDERS_ENDPOINT).trim();
     let customerInfo = readStore(K_CUSTOMER, {
       name: "",
       phone: "",
@@ -1881,17 +1866,18 @@
     }
 
     async function syncOrdersWithSharedEndpoint(orderObj = null) {
-      if (!ordersEndpoint) return false;
+      const endpoint = String(ordersEndpoint || DEFAULT_ORDERS_ENDPOINT).trim();
+      if (!endpoint) return false;
       try {
         if (orderObj) {
-          await fetch(ordersEndpoint, {
+          await fetch(endpoint, {
             method: "POST",
             mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ action: "upsert", order: orderObj })
           });
         }
-        const res = await fetch(ordersEndpoint + (ordersEndpoint.includes("?") ? "&" : "?") + "t=" + Date.now(), {
+        const res = await fetch(endpoint + (endpoint.includes("?") ? "&" : "?") + "t=" + Date.now(), {
           cache: "no-store"
         });
         if (!res.ok) return false;
@@ -1914,9 +1900,7 @@
         renderOrderPage();
         if (showFeedback) {
           setOrdersSyncStatus(
-            endpointSynced
-              ? "تم التحديث من رابط الطلبات المشترك"
-              : "لظهور طلبات الأجهزة الأخرى تلقائياً أضف رابط حفظ أو GitHub Token",
+            endpointSynced ? "تم التحديث من رابط الطلبات المشترك" : "تعذر قراءة رابط الطلبات المشترك",
             !endpointSynced
           );
         }
@@ -1984,9 +1968,12 @@
         renderAdminOrdersList();
         renderOrderPage();
         if (showFeedback) {
-          setOrdersSyncStatus("تعذر المزامنة: " + (err && err.message ? err.message : "خطأ"), true);
+          setOrdersSyncStatus(
+            endpointSynced ? "تم التحديث من الشيت (GitHub يحتاج توكن)" : ("تعذر المزامنة: " + (err && err.message ? err.message : "خطأ")),
+            !endpointSynced
+          );
         }
-        return false;
+        return endpointSynced;
       }
     }
 
@@ -2081,11 +2068,13 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function openOrderPage(orderCode = "") {
+    async function openOrderPage(orderCode = "") {
       if (orderCode) selectedOrderCode = orderCode;
       if (!selectedOrderCode && orders[0]) selectedOrderCode = orders[0].orderCode;
       renderOrderPage();
       showPage("orderPage", "#order=" + encodeURIComponent(selectedOrderCode || ""));
+      await syncOrdersWithSharedEndpoint(null);
+      renderOrderPage();
     }
 
     function renderOrderPage() {
@@ -3135,7 +3124,7 @@
       const tokenInput = document.getElementById("ghTokenInput");
       if (tokenInput) tokenInput.value = ghToken || "";
       const epInput = document.getElementById("ordersEndpointInput");
-      if (epInput) epInput.value = ordersEndpoint || "";
+      if (epInput) epInput.value = ordersEndpoint || DEFAULT_ORDERS_ENDPOINT;
       setSyncStatus(ghToken ? "التوكن محفوظ" : "لم يُحفظ توكن بعد");
       showPage("supervisorPage", "#admin");
       await syncOrdersWithGitHub(true);
@@ -3483,9 +3472,9 @@
       });
 
       document.getElementById("saveOrdersEndpointBtn").addEventListener("click", () => {
-        ordersEndpoint = String(document.getElementById("ordersEndpointInput").value || "").trim();
+        ordersEndpoint = String(document.getElementById("ordersEndpointInput").value || DEFAULT_ORDERS_ENDPOINT).trim();
         writeStore(K_ORDERS_ENDPOINT, ordersEndpoint);
-        showToast(ordersEndpoint ? "تم حفظ رابط الطلبات المشترك" : "تم مسح رابط الطلبات");
+        showToast("تم حفظ رابط الطلبات المشترك");
       });
 
       document.getElementById("saveGhTokenBtn").addEventListener("click", () => {
@@ -3625,6 +3614,16 @@
       renderGrid();
     }
 
+    function handleInitialHash() {
+      const h = String(window.location.hash || "");
+      if (h.startsWith("#order=")) {
+        const code = decodeURIComponent(h.slice(7));
+        openOrderPage(code);
+      } else if (h === "#admin" && loggedInSupervisor) {
+        openSupervisorPage();
+      }
+    }
+
     applyLogo();
     updateAuthButtons();
     bindUiEvents();
@@ -3632,6 +3631,11 @@
     renderGrid();
     refreshCart();
     loadExternalJsonIfAvailable();
+    syncOrdersWithSharedEndpoint(null).then(() => {
+      renderAdminOrdersList();
+      renderOrderPage();
+    });
+    handleInitialHash();
   </script>
 </body>
 </html>
