@@ -500,8 +500,8 @@
     const MAIN_SUP_ID = "01125736158";
     const MAIN_SUP_PASS = "2007";
 
-    const K_PRODS = "elsaad_prods_v16";
-    const K_CATS = "elsaad_cats_v16";
+    const K_PRODS = "elsaad_prods_v17";
+    const K_CATS = "elsaad_cats_v17";
     const K_CART = "elsaad_cart_v16";
     const K_ORDERS = "elsaad_orders_v16";
     const K_USED_CODES = "elsaad_used_codes_v16";
@@ -511,6 +511,12 @@
     const K_ORDERS_ENDPOINT = "elsaad_orders_endpoint_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
     const K_SUP_SESSION = "elsaad_sup_session_v1";
+
+    // مسح مفاتيح المنتجات والأقسام القديمة اللي كانت شايلة الموديلات الوهمية
+    try {
+      window.localStorage.removeItem("elsaad_prods_v16");
+      window.localStorage.removeItem("elsaad_cats_v16");
+    } catch (_) {}
 
     const storeMem = {};
     function readStore(key, fallback) {
@@ -1054,7 +1060,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 3500);
       try {
-        const res = await fetch("./products.json?t=" + Date.now(), {
+        const res = await fetch("./products.json?v=" + Date.now(), {
           cache: "no-store",
           signal: controller.signal
         });
