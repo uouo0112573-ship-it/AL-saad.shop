@@ -546,41 +546,7 @@
       };
     }
 
-    const DEFAULT_PRODUCTS = [
-      normalizeProduct({
-        id: "p_bousht_1",
-        name: "بشت يدوي فاخر",
-        colors: ["كحلي", "أسود", "بيج"],
-        price: 1450,
-        discount: 10,
-        category: "بشوت",
-        images: [LOGO_DEFAULT],
-        desc: "بشت يدوي بتطريز متقن وخامة مريحة للمناسبات."
-      }, 0),
-      normalizeProduct({
-        id: "p_galabeya_1",
-        name: "جلابية مصري كلاسيك",
-        colors: ["أبيض", "رمادي"],
-        price: 850,
-        discount: 0,
-        category: "جلاليب مصري",
-        images: [LOGO_DEFAULT],
-        desc: "جلابية قطنية عملية للبس اليومي."
-      }, 1),
-      normalizeProduct({
-        id: "p_handmade_1",
-        name: "جلابية يدوي تطريز خاص",
-        colors: ["كحلي غامق", "بني"],
-        price: 1200,
-        discount: 15,
-        category: "جلاليب يدوي",
-        images: [LOGO_DEFAULT],
-        desc: "تفاصيل يدوية دقيقة مع قصة مريحة."
-      }, 2)
-    ];
-
     let products = readStore(K_PRODS, []).map((p, i) => normalizeProduct(p, i));
-    if (!products.length) products = DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i));
     let customCategories = readStore(K_CATS, []);
     let cart = readStore(K_CART, []);
     let orders = readStore(K_ORDERS, []);
@@ -1085,15 +1051,32 @@
     }
 
     async function loadCatalog() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
       try {
-        const res = await fetch("./products.json?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch("./products.json?t=" + Date.now(), {
+          cache: "no-store",
+          signal: controller.signal
+        });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.products) && data.products.length) { products = data.products.map((p, i) => normalizeProduct(p, i)); writeStore(K_PRODS, products); }
-          if (Array.isArray(data.categories)) { customCategories = data.categories; writeStore(K_CATS, customCategories); }
-          renderCats(); renderGrid();
+          if (Array.isArray(data.products)) {
+            products = data.products.map((p, i) => normalizeProduct(p, i));
+            writeStore(K_PRODS, products);
+          }
+          if (Array.isArray(data.categories)) {
+            customCategories = data.categories;
+            writeStore(K_CATS, customCategories);
+          }
+          renderCats();
+          renderGrid();
         }
-      } catch (_) {}
+      } catch (_) {
+        renderCats();
+        renderGrid();
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     applyLogo(); updateAuthButtons(); bindEvents(); refreshCart(); renderCats(); renderGrid(); loadCatalog(); pullFromCloud(false);
