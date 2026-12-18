@@ -25,7 +25,6 @@
       --danger: #b3261e;
       --sale: #a61c1c;
       --ok: #157a3c;
-      --warn: #9a5b00;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-text-size-adjust: 100%; }
@@ -60,11 +59,6 @@
     .search-clear { background: none; border: none; color: var(--ink-muted); padding: 0 8px; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: none; }
     .search-clear.visible { display: inline-block; }
     .search-go { background: var(--gold); color: #fff; border: none; padding: 8px 13px; font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .search-suggestions { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 24px rgba(15,23,42,.14); z-index: 920; display: none; max-height: 280px; overflow-y: auto; }
-    .search-suggestions.open { display: block; }
-    .suggestion-row { width: 100%; background: #fff; border: none; border-bottom: 1px solid #f1f5f9; padding: 8px 12px; text-align: right; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .suggestion-row:hover { background: var(--gold-light); }
-    .suggestion-tag { font-size: 0.7rem; color: var(--ink-muted); background: #f1f5f9; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
 
     .page-view { display: none; max-width: 1140px; margin: 0 auto; padding: 12px 12px 70px; }
     .page-view.active { display: block; }
@@ -222,7 +216,6 @@
         <button type="button" class="search-clear" id="clearSearchBtn">مسح</button>
         <button type="submit" class="search-go">بحث</button>
       </form>
-      <div class="search-suggestions" id="searchSuggestions"></div>
     </div>
   </div>
 
@@ -251,17 +244,8 @@
     <div class="pagination-bar" id="paginationBar"></div>
 
     <section class="info-cards">
-      <div class="info-card">
-        <h3>جلاليب يدوي</h3>
-        <p>تفاصيل يدوية متقنة وخامات مريحة للمناسبات واللبس اليومي.</p>
-      </div>
-      <div class="info-card">
-        <h3>الطلب والمتابعة</h3>
-        <ul>
-          <li>كاش عند الاستلام أو محفظة / إنستاباي.</li>
-          <li>صفحة خاصة لكل طلب لمتابعة وتحديث الحالة.</li>
-        </ul>
-      </div>
+      <div class="info-card"><h3>جلاليب يدوي</h3><p>تفاصيل يدوية متقنة وخامات مريحة للمناسبات واللبس اليومي.</p></div>
+      <div class="info-card"><h3>الطلب والمتابعة</h3><ul><li>كاش عند الاستلام أو محفظة / إنستاباي.</li><li>صفحة خاصة لكل طلب لمتابعة وتحديث الحالة.</li></ul></div>
     </section>
   </main>
 
@@ -331,7 +315,7 @@
       <div class="stat-box"><div class="stat-label">إجمالي الطلبات</div><div class="stat-val" id="statOrdersCount">0</div></div>
       <div class="stat-box"><div class="stat-label">الطلبات المؤكدة</div><div class="stat-val" id="statConfirmedCount">0</div></div>
       <div class="stat-box"><div class="stat-label">إجمالي المبيعات</div><div class="stat-val" id="statSalesTotal">0</div></div>
-      <div class="stat-box"><div class="stat-label">عدد المشرفين</div><div class="stat-val" id="statSupsCount">0</div></div>
+      <div class="stat-box"><div class="stat-label">عدد المشرفين</div><div class="stat-val" id="statSupsCount">1</div></div>
     </div>
 
     <div class="sup-tabs">
@@ -361,7 +345,6 @@
           <button type="button" class="btn-primary" id="addCatBtn" style="white-space:nowrap;">+ إضافة قسم</button>
         </div>
       </div>
-
       <form id="addProdForm">
         <div class="input-group"><label>اسم المنتج</label><input type="text" id="addPName" required /></div>
         <div class="input-group"><label>الألوان (مفصولة بفاصلة)</label><input type="text" id="addPColors" placeholder="كحلي، أبيض" /></div>
@@ -382,7 +365,7 @@
           <select id="addPCatSelect" style="margin-bottom:5px;"></select>
           <input type="text" id="addPCat" required placeholder="جلاليب يدوي" />
         </div>
-        <div class="input-group"><label>روابط الصور (سطر لكل رابط أو مفصولة بفاصلة)</label><textarea id="addPImgs" rows="2" placeholder="https://..."></textarea></div>
+        <div class="input-group"><label>روابط الصور</label><textarea id="addPImgs" rows="2" placeholder="https://..."></textarea></div>
         <div class="input-group"><label>أو اختيار صور من الجهاز</label><input type="file" id="addPImgFiles" accept="image/*" multiple /></div>
         <div class="input-group"><label>الوصف</label><textarea id="addPDesc" rows="2" required></textarea></div>
         <button type="submit" class="btn-primary">حفظ المنتج</button>
@@ -394,9 +377,8 @@
         <label>الأقسام الحالية</label>
         <div id="adminCatsList"></div>
       </div>
-
       <form id="editProdForm" style="display:none; background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:10px; margin-bottom:14px;">
-        <h4 id="editFormHeading" style="font-size:0.88rem; color:var(--navy); margin-bottom:8px;">تعديل منتج</h4>
+        <h4 style="font-size:0.88rem; color:var(--navy); margin-bottom:8px;">تعديل منتج</h4>
         <input type="hidden" id="editId" />
         <div class="input-group"><label>اسم المنتج</label><input type="text" id="editPName" required /></div>
         <div class="input-group"><label>الألوان</label><input type="text" id="editPColors" /></div>
@@ -410,20 +392,17 @@
           <button type="button" class="small-btn" id="cancelEditBtn">إلغاء</button>
         </div>
       </form>
-
       <div class="input-group" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px;">
         <label>تغيير اللوجو</label>
         <input type="text" id="logoUrlInput" placeholder="https://..." style="margin-bottom:6px;" />
         <input type="file" id="logoFileInput" accept="image/*" style="margin-bottom:6px;" />
         <button type="button" class="small-btn" id="saveLogoBtn">حفظ اللوجو</button>
       </div>
-
       <div class="input-group" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px;">
         <label>رابط استقبال طلبات ومشرفين كل الأجهزة (Google Apps Script)</label>
         <input type="url" id="ordersEndpointInput" style="margin-bottom:6px;" />
         <button type="button" class="small-btn ok" id="saveOrdersEndpointBtn">حفظ رابط السحابة</button>
       </div>
-
       <div class="input-group" style="background:#f8fafc; padding:10px; border:1px solid var(--border); border-radius:8px;">
         <label>GitHub Token (اختياري لمزامنة products.json & orders.json)</label>
         <input type="password" id="ghTokenInput" style="margin-bottom:6px;" />
@@ -433,7 +412,6 @@
           <span id="ghSyncStatus" style="font-size:0.72rem; font-weight:700;"></span>
         </div>
       </div>
-
       <h4 style="margin:12px 0 8px; font-size:0.86rem; color:var(--navy);">المنتجات (<span id="prodCount">0</span>)</h4>
       <div id="adminList"></div>
     </div>
@@ -522,13 +500,13 @@
     const MAIN_SUP_ID = "01125736158";
     const MAIN_SUP_PASS = "2007";
 
-    const K_PRODS = "elsaad_prods_v15";
-    const K_CATS = "elsaad_cats_v15";
-    const K_CART = "elsaad_cart_v15";
-    const K_ORDERS = "elsaad_orders_v15";
-    const K_USED_CODES = "elsaad_used_codes_v15";
-    const K_SUPS = "elsaad_sups_v15";
-    const K_LOGO = "elsaad_logo_v15";
+    const K_PRODS = "elsaad_prods_v16";
+    const K_CATS = "elsaad_cats_v16";
+    const K_CART = "elsaad_cart_v16";
+    const K_ORDERS = "elsaad_orders_v16";
+    const K_USED_CODES = "elsaad_used_codes_v16";
+    const K_SUPS = "elsaad_sups_v16";
+    const K_LOGO = "elsaad_logo_v16";
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_ORDERS_ENDPOINT = "elsaad_orders_endpoint_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
@@ -559,17 +537,11 @@
     let customerInfo = readStore(K_CUSTOMER, { name: "", phone: "", address: "", lat: 28.1099, lng: 30.7503 });
     let loggedInSupervisor = readStore(K_SUP_SESSION, null);
 
-    let currentPage = 1;
-    let currentCat = "الكل";
-    let currentSort = "default";
-    let searchTerm = "";
-    let orderSearchTerm = "";
+    let currentPage = 1, currentCat = "الكل", currentSort = "default", searchTerm = "", orderSearchTerm = "";
     let selectedOrderCode = orders[0] ? orders[0].orderCode : "";
-    let activeDetailProduct = null;
-    let activeDetailImgIdx = 0;
-    let activeDetailColor = "";
-    let mapInstance = null;
-    let mapMarker = null;
+    let activeDetailProduct = null, activeDetailImgIdx = 0, activeDetailColor = "";
+    let mapInstance = null, mapMarker = null;
+    let pollTimer = null;
 
     function normalizeProduct(p, idx = 0) {
       const imgs = Array.isArray(p.images) && p.images.length ? p.images.filter(Boolean) : (p.image ? [p.image] : [LOGO_DEFAULT]);
@@ -605,8 +577,7 @@
 
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+      el.textContent = msg; el.classList.add("show");
       clearTimeout(window._tt);
       window._tt = setTimeout(() => el.classList.remove("show"), 2400);
     }
@@ -614,15 +585,13 @@
     function setOrdersSyncStatus(msg, isErr = false) {
       const el = document.getElementById("ordersSyncStatus");
       if (!el) return;
-      el.textContent = msg;
-      el.style.color = isErr ? "var(--danger)" : "var(--ok)";
+      el.textContent = msg; el.style.color = isErr ? "var(--danger)" : "var(--ok)";
     }
 
     function setSyncStatus(msg, isErr = false) {
       const el = document.getElementById("ghSyncStatus");
       if (!el) return;
-      el.textContent = msg;
-      el.style.color = isErr ? "var(--danger)" : "var(--ok)";
+      el.textContent = msg; el.style.color = isErr ? "var(--danger)" : "var(--ok)";
     }
 
     function utf8ToBase64(str) {
@@ -668,54 +637,78 @@
     async function postToCloud(payload) {
       const ep = String(ordersEndpoint || DEFAULT_ORDERS_ENDPOINT).trim();
       if (!ep) return false;
+      const bodyStr = JSON.stringify(payload);
       try {
-        await fetch(ep, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        await fetch(ep, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: bodyStr });
+        return true;
+      } catch (_) {}
+      try {
+        if (navigator.sendBeacon) {
+          const ok = navigator.sendBeacon(ep, new Blob([bodyStr], { type: "text/plain;charset=utf-8" }));
+          if (ok) return true;
+        }
+      } catch (_) {}
+      try {
+        const form = new URLSearchParams({ payload: bodyStr });
+        await fetch(ep, { method: "POST", mode: "no-cors", body: form });
         return true;
       } catch (_) {
         return false;
       }
     }
 
+    function pullJsonp(url, timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__elsaad_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e5);
+        const script = document.createElement("script");
+        let done = false;
+        const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error("JSONP timeout")); } }, timeoutMs);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = (data) => { if (!done) { done = true; cleanup(); resolve(data); } };
+        script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + encodeURIComponent(cbName) + "&t=" + Date.now();
+        script.onerror = () => { if (!done) { done = true; cleanup(); reject(new Error("JSONP error")); } };
+        document.body.appendChild(script);
+      });
+    }
+
     async function pullFromCloud(showFeedback = false) {
       const ep = String(ordersEndpoint || DEFAULT_ORDERS_ENDPOINT).trim();
-      if (!ep) return false;
-      try {
-        const res = await fetch(ep + (ep.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (Array.isArray(data.orders)) {
-          orders = data.orders;
-          writeStore(K_ORDERS, orders);
+      let data = null;
+      if (ep) {
+        try {
+          const res = await fetch(ep + (ep.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          data = await res.json();
+        } catch (_) {
+          try { data = await pullJsonp(ep); }
+          catch (jsonpErr) { if (showFeedback) setOrdersSyncStatus("تعذر القراءة: " + jsonpErr.message, true); }
         }
-        if (Array.isArray(data.supervisors)) {
-          mergeSupervisors(data.supervisors);
-        }
-        renderSupStats();
-        renderAdminOrdersList();
-        renderOrderPage();
-        renderSupervisorsList();
-        if (showFeedback) setOrdersSyncStatus("تمت المزامنة (" + orders.length + " طلب)");
-        return true;
-      } catch (err) {
-        if (showFeedback) setOrdersSyncStatus("تعذر القراءة: " + err.message, true);
-        return false;
       }
+      if (!data || !data.ok) {
+        try {
+          const ghRes = await fetch("./orders.json?t=" + Date.now(), { cache: "no-store" });
+          if (ghRes.ok) {
+            const ghData = await ghRes.json();
+            if (Array.isArray(ghData.orders)) data = { ok: true, orders: ghData.orders, supervisors: [] };
+          }
+        } catch (_) {}
+      }
+      if (!data || !data.ok) return false;
+      if (Array.isArray(data.orders)) { orders = data.orders; writeStore(K_ORDERS, orders); }
+      if (Array.isArray(data.supervisors)) mergeSupervisors(data.supervisors);
+      renderSupStats(); renderAdminOrdersList(); renderOrderPage(); renderSupervisorsList();
+      if (showFeedback) setOrdersSyncStatus("تمت المزامنة (" + orders.length + " طلب)");
+      return true;
     }
 
     async function syncProductsToGitHub(silent = true) {
       const token = String((document.getElementById("ghTokenInput")?.value || ghToken || "")).trim();
-      if (!token) {
-        if (!silent) { setSyncStatus("أدخل التوكن أولاً", true); showToast("أدخل GitHub Token أولاً"); }
-        return false;
-      }
-      ghToken = token;
-      writeStore(K_GH_TOKEN, ghToken);
-      setSyncStatus("جاري الحفظ...");
+      if (!token) { if (!silent) { setSyncStatus("أدخل التوكن أولاً", true); showToast("أدخل GitHub Token أولاً"); } return false; }
+      ghToken = token; writeStore(K_GH_TOKEN, ghToken); setSyncStatus("جاري الحفظ...");
       const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_FILE_PATH;
       const headers = { "Authorization": "Bearer " + ghToken, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
       try {
@@ -724,29 +717,21 @@
         if (g.ok) sha = (await g.json()).sha || "";
         const payload = { currency: currencyLabel, categories: getAllCategories(), products };
         const r = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
+          method: "PUT", headers,
           body: JSON.stringify({ message: "Update products.json", content: utf8ToBase64(JSON.stringify(payload, null, 2) + "\n"), sha: sha || undefined, branch: GH_BRANCH })
         });
         if (!r.ok) throw new Error("HTTP " + r.status);
         setSyncStatus("تم الحفظ للجميع");
         if (!silent) showToast("تم الحفظ في المستودع");
         return true;
-      } catch (err) {
-        setSyncStatus("فشل: " + err.message, true);
-        return false;
-      }
+      } catch (err) { setSyncStatus("فشل: " + err.message, true); return false; }
     }
 
     async function resetAndStartFreshOrders() {
       if (!window.confirm("هل تريد مسح كل الطلبات القديمة (محلياً وفي الشيت) والبدء من جديد؟")) return;
-      orders = [];
-      usedOrderCodes = [];
-      selectedOrderCode = "";
-      writeStore(K_ORDERS, []);
-      writeStore(K_USED_CODES, []);
+      orders = []; usedOrderCodes = []; selectedOrderCode = "";
+      writeStore(K_ORDERS, []); writeStore(K_USED_CODES, []);
       await postToCloud({ action: "clearOrders" });
-
       if (ghToken) {
         const apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_ORDERS_PATH;
         const headers = { "Authorization": "Bearer " + ghToken, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
@@ -754,484 +739,229 @@
           let sha = "";
           const g = await fetch(apiUrl + "?ref=" + GH_BRANCH, { headers });
           if (g.ok) sha = (await g.json()).sha || "";
-          await fetch(apiUrl, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify({ message: "Reset orders.json", content: utf8ToBase64('{"orders":[]}\n'), sha: sha || undefined, branch: GH_BRANCH })
-          });
+          await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify({ message: "Reset orders.json", content: utf8ToBase64('{"orders":[]}\n'), sha: sha || undefined, branch: GH_BRANCH }) });
         } catch (_) {}
       }
-
-      renderSupStats();
-      renderAdminOrdersList();
-      renderOrderPage();
-      setOrdersSyncStatus("تم المسح والبدء من جديد");
-      showToast("تم مسح كل الطلبات");
+      renderSupStats(); renderAdminOrdersList(); renderOrderPage();
+      setOrdersSyncStatus("تم المسح والبدء من جديد"); showToast("تم مسح كل الطلبات");
     }
 
     function applyLogo() {
       const img = document.getElementById("headerLogo");
-      const saved = readStore(K_LOGO, "") || LOGO_DEFAULT;
-      img.src = saved;
+      img.src = readStore(K_LOGO, "") || LOGO_DEFAULT;
       img.onerror = () => { img.src = LOGO_DEFAULT; };
     }
-
     function updateAuthButtons() {
       document.getElementById("topLoginBtn").textContent = loggedInSupervisor ? "المشرف" : "دخول";
       document.getElementById("topLogoutBtn").style.display = loggedInSupervisor ? "inline-flex" : "none";
       document.getElementById("openLoginBtn").textContent = loggedInSupervisor ? "لوحة المشرفين" : "تسجيل الدخول";
       document.getElementById("drawerLogoutBtn").style.display = loggedInSupervisor ? "block" : "none";
     }
-
     function performLogout() {
-      loggedInSupervisor = null;
-      window.localStorage.removeItem(K_SUP_SESSION);
-      updateAuthButtons();
-      showPage("storePage");
-      showToast("تم تسجيل الخروج");
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      loggedInSupervisor = null; window.localStorage.removeItem(K_SUP_SESSION);
+      updateAuthButtons(); showPage("storePage"); showToast("تم تسجيل الخروج");
     }
-
     function showPage(pageId, hash = "") {
-      closeDrawers();
-      closeModals();
+      closeDrawers(); closeModals();
       document.querySelectorAll(".page-view").forEach((p) => p.classList.toggle("active", p.id === pageId));
-      if (hash) {
-        try { window.history.replaceState(null, "", hash); } catch (_) {}
-      }
+      if (hash) { try { window.history.replaceState(null, "", hash); } catch (_) {} }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    function closeDrawers() {
-      document.getElementById("backdrop").classList.remove("open");
-      document.getElementById("menuDrawer").classList.remove("open");
-      document.getElementById("cartDrawer").classList.remove("open");
-    }
-    function closeModals() {
-      document.getElementById("loginModal").classList.remove("open");
-      document.getElementById("infoModal").classList.remove("open");
-    }
+    function closeDrawers() { document.getElementById("backdrop").classList.remove("open"); document.getElementById("menuDrawer").classList.remove("open"); document.getElementById("cartDrawer").classList.remove("open"); }
+    function closeModals() { document.getElementById("loginModal").classList.remove("open"); document.getElementById("infoModal").classList.remove("open"); }
 
     function renderCategorySelects() {
       const sel = document.getElementById("addPCatSelect");
       if (!sel) return;
-      const cats = getAllCategories();
       sel.innerHTML = '<option value="">اختر قسماً أو اكتب قسماً جديداً...</option>';
-      cats.forEach((c) => {
-        const o = document.createElement("option");
-        o.value = c; o.textContent = c;
-        sel.appendChild(o);
-      });
+      getAllCategories().forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
     }
-
     function renderCats() {
       const cats = ["الكل", ...getAllCategories()];
-      const bar = document.getElementById("categoriesBar");
-      const sel = document.getElementById("topSearchCatSelect");
+      const bar = document.getElementById("categoriesBar"), sel = document.getElementById("topSearchCatSelect");
       bar.innerHTML = ""; sel.innerHTML = "";
       cats.forEach((c) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "cat-pill" + (c === currentCat ? " active" : ""); b.textContent = c;
-        b.onclick = () => { currentCat = c; currentPage = 1; renderCats(); renderGrid(); };
-        bar.appendChild(b);
-
-        const o = document.createElement("option");
-        o.value = c; o.textContent = c === "الكل" ? "كل الأقسام" : c;
-        if (c === currentCat) o.selected = true;
-        sel.appendChild(o);
+        const b = document.createElement("button"); b.type = "button"; b.className = "cat-pill" + (c === currentCat ? " active" : ""); b.textContent = c;
+        b.onclick = () => { currentCat = c; currentPage = 1; renderCats(); renderGrid(); }; bar.appendChild(b);
+        const o = document.createElement("option"); o.value = c; o.textContent = c === "الكل" ? "كل الأقسام" : c; if (c === currentCat) o.selected = true; sel.appendChild(o);
       });
     }
-
     function getFilteredSorted() {
       const q = searchTerm.trim().toLowerCase();
-      let list = products.filter((p) =>
-        (currentCat === "الكل" || p.category === currentCat) &&
-        (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
-      );
+      let list = products.filter((p) => (currentCat === "الكل" || p.category === currentCat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
       if (currentSort === "price-asc") list = [...list].sort((a, b) => getFinalPrice(a) - getFinalPrice(b));
       if (currentSort === "price-desc") list = [...list].sort((a, b) => getFinalPrice(b) - getFinalPrice(a));
       if (currentSort === "discount-desc") list = [...list].sort((a, b) => b.discount - a.discount);
       return list;
     }
-
     function renderPagination(total) {
-      const bar = document.getElementById("paginationBar");
-      const pages = Math.ceil(total / PAGE_SIZE);
+      const bar = document.getElementById("paginationBar"), pages = Math.ceil(total / PAGE_SIZE);
       if (pages <= 1) { bar.classList.remove("visible"); bar.innerHTML = ""; return; }
       bar.classList.add("visible"); bar.innerHTML = "";
       for (let i = 1; i <= pages; i++) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "page-btn" + (i === currentPage ? " active" : ""); b.textContent = String(i);
-        b.onclick = () => { currentPage = i; renderGrid(); };
-        bar.appendChild(b);
+        const b = document.createElement("button"); b.type = "button"; b.className = "page-btn" + (i === currentPage ? " active" : ""); b.textContent = String(i);
+        b.onclick = () => { currentPage = i; renderGrid(); }; bar.appendChild(b);
       }
     }
-
     function renderGrid() {
-      const all = getFilteredSorted();
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const items = all.slice(start, start + PAGE_SIZE);
-      const grid = document.getElementById("productsGrid");
+      const all = getFilteredSorted(), items = all.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), grid = document.getElementById("productsGrid");
       grid.innerHTML = "";
-      if (!items.length) {
-        grid.innerHTML = "<div class='empty-box'>لا توجد منتجات حالياً.</div>";
-        renderPagination(0);
-        return;
-      }
+      if (!items.length) { grid.innerHTML = "<div class='empty-box'>لا توجد منتجات حالياً.</div>"; renderPagination(0); return; }
       items.forEach((p) => {
-        const img = p.images[0] || LOGO_DEFAULT;
-        const card = document.createElement("article");
-        card.className = "prod-card";
+        const img = p.images[0] || LOGO_DEFAULT, card = document.createElement("article"); card.className = "prod-card";
         card.innerHTML = `
-          <div class="prod-img-wrap">
-            <span class="badge-cat">${p.category}</span>
-            ${p.discount > 0 ? `<span class="badge-disc">خصم ${p.discount}%</span>` : ""}
-            <img src="${img}" alt="${p.name}" onerror="this.src='${LOGO_DEFAULT}'" />
-          </div>
-          <div class="prod-body">
-            <h3 class="prod-name">${p.name}</h3>
-            <p class="prod-desc">${p.desc}</p>
-            <div class="prod-foot">
-              <div class="price-wrap">
-                ${p.discount > 0 ? `<span class="price-old">${p.price} ${currencyLabel}</span>` : ""}
-                <span class="price-now">${getFinalPrice(p)} ${currencyLabel}</span>
-              </div>
-              <button type="button" class="btn-buy">شراء</button>
-            </div>
-          </div>`;
+          <div class="prod-img-wrap"><span class="badge-cat">${p.category}</span>${p.discount > 0 ? `<span class="badge-disc">خصم ${p.discount}%</span>` : ""}<img src="${img}" alt="${p.name}" onerror="this.src='${LOGO_DEFAULT}'" /></div>
+          <div class="prod-body"><h3 class="prod-name">${p.name}</h3><p class="prod-desc">${p.desc}</p><div class="prod-foot"><div class="price-wrap">${p.discount > 0 ? `<span class="price-old">${p.price} ${currencyLabel}</span>` : ""}<span class="price-now">${getFinalPrice(p)} ${currencyLabel}</span></div><button type="button" class="btn-buy">شراء</button></div></div>`;
         card.querySelector(".prod-img-wrap").onclick = () => openProductPage(p.id);
         card.querySelector(".prod-name").onclick = () => openProductPage(p.id);
-        card.querySelector(".btn-buy").onclick = () => {
-          addToCart(p, p.colors[0]);
-          document.getElementById("backdrop").classList.add("open");
-          document.getElementById("cartDrawer").classList.add("open");
-        };
+        card.querySelector(".btn-buy").onclick = () => { addToCart(p, p.colors[0]); document.getElementById("backdrop").classList.add("open"); document.getElementById("cartDrawer").classList.add("open"); };
         grid.appendChild(card);
       });
       renderPagination(all.length);
     }
-
     function openProductPage(id) {
-      const p = products.find((x) => x.id === id);
-      if (!p) return;
-      activeDetailProduct = p;
-      activeDetailImgIdx = 0;
-      activeDetailColor = p.colors[0] || "الموديل الأساسي";
-      renderProductPage();
-      showPage("productPage", "#product=" + encodeURIComponent(p.id));
+      const p = products.find((x) => x.id === id); if (!p) return;
+      activeDetailProduct = p; activeDetailImgIdx = 0; activeDetailColor = p.colors[0] || "الموديل الأساسي";
+      renderProductPage(); showPage("productPage", "#product=" + encodeURIComponent(p.id));
     }
-
     function renderProductPage() {
-      const p = activeDetailProduct;
-      if (!p) return;
+      const p = activeDetailProduct; if (!p) return;
       document.getElementById("detailPageTitle").textContent = "صفحة المنتج — " + p.name;
       document.getElementById("detailCatText").textContent = "القسم: " + p.category;
       document.getElementById("detailNameText").textContent = p.name;
       document.getElementById("detailDescText").textContent = p.desc || "لا يوجد وصف إضافي.";
-      document.getElementById("detailPriceBox").innerHTML = p.discount > 0
-        ? `<span style="text-decoration:line-through;color:var(--ink-muted);margin-left:8px;">${p.price} ${currencyLabel}</span><strong>${getFinalPrice(p)} ${currencyLabel}</strong>`
-        : `<strong>${getFinalPrice(p)} ${currencyLabel}</strong>`;
-      const mainImg = document.getElementById("detailMainImg");
-      mainImg.src = p.images[activeDetailImgIdx] || LOGO_DEFAULT;
-      mainImg.onerror = () => { mainImg.src = LOGO_DEFAULT; };
-
-      const thumbs = document.getElementById("detailThumbs");
-      thumbs.innerHTML = "";
-      p.images.forEach((src, i) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "detail-thumb" + (i === activeDetailImgIdx ? " active" : "");
-        b.innerHTML = `<img src="${src}" onerror="this.src='${LOGO_DEFAULT}'" />`;
-        b.onclick = () => { activeDetailImgIdx = i; renderProductPage(); };
-        thumbs.appendChild(b);
-      });
-
-      const chips = document.getElementById("detailColorChips");
-      chips.innerHTML = "";
-      p.colors.forEach((col) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "color-chip" + (col === activeDetailColor ? " active" : ""); b.textContent = col;
-        b.onclick = () => { activeDetailColor = col; renderProductPage(); };
-        chips.appendChild(b);
-      });
-
-      document.getElementById("detailAddCartBtn").onclick = () => {
-        addToCart(p, activeDetailColor);
-        document.getElementById("backdrop").classList.add("open");
-        document.getElementById("cartDrawer").classList.add("open");
-      };
+      document.getElementById("detailPriceBox").innerHTML = p.discount > 0 ? `<span style="text-decoration:line-through;color:var(--ink-muted);margin-left:8px;">${p.price} ${currencyLabel}</span><strong>${getFinalPrice(p)} ${currencyLabel}</strong>` : `<strong>${getFinalPrice(p)} ${currencyLabel}</strong>`;
+      const mainImg = document.getElementById("detailMainImg"); mainImg.src = p.images[activeDetailImgIdx] || LOGO_DEFAULT; mainImg.onerror = () => { mainImg.src = LOGO_DEFAULT; };
+      const thumbs = document.getElementById("detailThumbs"); thumbs.innerHTML = "";
+      p.images.forEach((src, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "detail-thumb" + (i === activeDetailImgIdx ? " active" : ""); b.innerHTML = `<img src="${src}" onerror="this.src='${LOGO_DEFAULT}'" />`; b.onclick = () => { activeDetailImgIdx = i; renderProductPage(); }; thumbs.appendChild(b); });
+      const chips = document.getElementById("detailColorChips"); chips.innerHTML = "";
+      p.colors.forEach((col) => { const b = document.createElement("button"); b.type = "button"; b.className = "color-chip" + (col === activeDetailColor ? " active" : ""); b.textContent = col; b.onclick = () => { activeDetailColor = col; renderProductPage(); }; chips.appendChild(b); });
+      document.getElementById("detailAddCartBtn").onclick = () => { addToCart(p, activeDetailColor); document.getElementById("backdrop").classList.add("open"); document.getElementById("cartDrawer").classList.add("open"); };
     }
-
     function addToCart(p, color) {
-      const price = getFinalPrice(p);
-      const found = cart.find((c) => c.id === p.id && c.color === color);
-      if (found) found.qty += 1;
-      else cart.push({ id: p.id, name: p.name, color, price, qty: 1 });
-      writeStore(K_CART, cart);
-      refreshCart();
-      showToast("تمت إضافة " + p.name);
+      const price = getFinalPrice(p), found = cart.find((c) => c.id === p.id && c.color === color);
+      if (found) found.qty += 1; else cart.push({ id: p.id, name: p.name, color, price, qty: 1 });
+      writeStore(K_CART, cart); refreshCart(); showToast("تمت إضافة " + p.name);
     }
-
     function refreshCart() {
-      const box = document.getElementById("cartItems");
-      box.innerHTML = "";
+      const box = document.getElementById("cartItems"); box.innerHTML = "";
       let total = 0, count = 0;
       cart.forEach((item, idx) => {
         total += item.price * item.qty; count += item.qty;
-        const row = document.createElement("div");
-        row.className = "cart-card";
+        const row = document.createElement("div"); row.className = "cart-card";
         row.innerHTML = `<div><strong>${item.name}</strong><div style="font-size:0.72rem;color:var(--ink-muted);">${item.color} • ${item.price} × ${item.qty}</div></div>`;
-        const ctrl = document.createElement("div");
-        ctrl.className = "qty-ctrl";
-        ctrl.innerHTML = `<button>-</button><strong>${item.qty}</strong><button>+</button>`;
+        const ctrl = document.createElement("div"); ctrl.className = "qty-ctrl"; ctrl.innerHTML = `<button>-</button><strong>${item.qty}</strong><button>+</button>`;
         ctrl.children[0].onclick = () => { item.qty -= 1; if (item.qty <= 0) cart.splice(idx, 1); writeStore(K_CART, cart); refreshCart(); };
         ctrl.children[2].onclick = () => { item.qty += 1; writeStore(K_CART, cart); refreshCart(); };
-        row.appendChild(ctrl);
-        box.appendChild(row);
+        row.appendChild(ctrl); box.appendChild(row);
       });
       document.getElementById("cartCount").textContent = String(count);
       document.getElementById("cartTotal").textContent = total + " " + currencyLabel;
     }
-
     function initMap() {
       if (!window.L) return;
-      const lat = typeof customerInfo.lat === "number" ? customerInfo.lat : 28.1099;
-      const lng = typeof customerInfo.lng === "number" ? customerInfo.lng : 30.7503;
+      const lat = typeof customerInfo.lat === "number" ? customerInfo.lat : 28.1099, lng = typeof customerInfo.lng === "number" ? customerInfo.lng : 30.7503;
       if (!mapInstance) {
         mapInstance = window.L.map("checkoutMap").setView([lat, lng], 14);
         window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(mapInstance);
         mapMarker = window.L.marker([lat, lng], { draggable: true }).addTo(mapInstance);
-        mapInstance.on("click", (e) => {
-          customerInfo.lat = e.latlng.lat; customerInfo.lng = e.latlng.lng; writeStore(K_CUSTOMER, customerInfo);
-          mapMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
-          document.getElementById("mapCoordsNote").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-        });
+        mapInstance.on("click", (e) => { customerInfo.lat = e.latlng.lat; customerInfo.lng = e.latlng.lng; writeStore(K_CUSTOMER, customerInfo); mapMarker.setLatLng([e.latlng.lat, e.latlng.lng]); document.getElementById("mapCoordsNote").textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`; });
       }
       setTimeout(() => mapInstance.invalidateSize(), 120);
     }
-
     async function submitOrder() {
       if (!cart.length) return showToast("السلة فارغة");
-      const name = document.getElementById("custNameInput").value.trim();
-      const phone = document.getElementById("custPhoneInput").value.trim();
-      const address = document.getElementById("custAddressInput").value.trim();
+      const name = document.getElementById("custNameInput").value.trim(), phone = document.getElementById("custPhoneInput").value.trim(), address = document.getElementById("custAddressInput").value.trim();
       if (!name || !phone || !address) return showToast("أكمل الاسم والتليفون والعنوان");
-
-      customerInfo.name = name; customerInfo.phone = phone; customerInfo.address = address;
-      writeStore(K_CUSTOMER, customerInfo);
-
-      const orderCode = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const newOrder = {
-        id: "ord_" + Date.now(),
-        orderCode,
-        date: new Date().toLocaleString("ar-EG"),
-        status: "جاري التوصيل",
-        supConfirmed: false,
-        customer: { ...customerInfo },
-        items: [...cart],
-        total
-      };
-
-      mergeOrders([newOrder]);
-      selectedOrderCode = orderCode;
-      cart = [];
-      writeStore(K_CART, []);
-      refreshCart();
+      customerInfo.name = name; customerInfo.phone = phone; customerInfo.address = address; writeStore(K_CUSTOMER, customerInfo);
+      const orderCode = "ORD-" + Math.floor(100000 + Math.random() * 900000), total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const newOrder = { id: "ord_" + Date.now(), orderCode, date: new Date().toLocaleString("ar-EG"), status: "جاري التوصيل", supConfirmed: false, customer: { ...customerInfo }, items: [...cart], total };
+      mergeOrders([newOrder]); selectedOrderCode = orderCode; cart = []; writeStore(K_CART, []); refreshCart();
       document.getElementById("checkoutFormBox").classList.remove("open");
-
       await postToCloud({ action: "upsert", order: newOrder });
-      showToast("تم إرسال الطلب: " + orderCode);
-      openOrderPage(orderCode);
+      showToast("تم إرسال الطلب: " + orderCode); openOrderPage(orderCode);
     }
-
-    function openOrderPage(code = "") {
-      if (code) selectedOrderCode = code;
-      renderOrderPage();
-      showPage("orderPage", "#order=" + encodeURIComponent(selectedOrderCode || ""));
-      pullFromCloud(false);
-    }
-
+    function openOrderPage(code = "") { if (code) selectedOrderCode = code; renderOrderPage(); showPage("orderPage", "#order=" + encodeURIComponent(selectedOrderCode || "")); pullFromCloud(false); }
     function renderOrderPage() {
-      const sel = document.getElementById("orderSelectorBar");
-      const det = document.getElementById("orderPageDetails");
-      sel.innerHTML = "";
-      if (!orders.length) {
-        document.getElementById("orderPageSub").textContent = "لا توجد طلبات";
-        det.innerHTML = "<div class='empty-box'>لا توجد طلبات حالياً.</div>";
-        return;
-      }
-      const cur = orders.find((o) => o.orderCode === selectedOrderCode) || orders[0];
-      selectedOrderCode = cur.orderCode;
-      orders.forEach((o) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "cat-pill" + (o.orderCode === cur.orderCode ? " active" : ""); b.textContent = o.orderCode;
-        b.onclick = () => { selectedOrderCode = o.orderCode; renderOrderPage(); };
-        sel.appendChild(b);
-      });
+      const sel = document.getElementById("orderSelectorBar"), det = document.getElementById("orderPageDetails"); sel.innerHTML = "";
+      if (!orders.length) { document.getElementById("orderPageSub").textContent = "لا توجد طلبات"; det.innerHTML = "<div class='empty-box'>لا توجد طلبات حالياً.</div>"; return; }
+      const cur = orders.find((o) => o.orderCode === selectedOrderCode) || orders[0]; selectedOrderCode = cur.orderCode;
+      orders.forEach((o) => { const b = document.createElement("button"); b.type = "button"; b.className = "cat-pill" + (o.orderCode === cur.orderCode ? " active" : ""); b.textContent = o.orderCode; b.onclick = () => { selectedOrderCode = o.orderCode; renderOrderPage(); }; sel.appendChild(b); });
       document.getElementById("orderPageSub").textContent = `كود: ${cur.orderCode} • التاريخ: ${cur.date || ""} • الحالة: ${cur.status}`;
-      const rankMap = { "جاري التوصيل": 1, "مؤكد": 2, "جاري الشحن": 3, "تم التوصيل": 4 };
-      const rank = rankMap[cur.status] || 1;
+      const rank = ({ "جاري التوصيل": 1, "مؤكد": 2, "جاري الشحن": 3, "تم التوصيل": 4 })[cur.status] || 1;
       document.querySelectorAll("#orderTrackSteps .track-step").forEach((el, i) => el.classList.toggle("done", i + 1 <= rank));
       const itemsHtml = (cur.items || []).map((it) => `<div>• ${it.name} (${it.color || ""}) × ${it.qty} = ${it.price * it.qty} ${currencyLabel}</div>`).join("");
-      det.innerHTML = `
-        <div class="admin-row" style="flex-direction:column;align-items:flex-start;">
-          <strong>${cur.customer.name} (${cur.customer.phone})</strong>
-          <div>العنوان: ${cur.customer.address}</div>
-          <div style="margin-top:6px;">${itemsHtml}</div>
-          <div style="margin-top:6px;"><strong>الإجمالي: ${cur.total} ${currencyLabel}</strong></div>
-        </div>`;
+      det.innerHTML = `<div class="admin-row" style="flex-direction:column;align-items:flex-start;"><strong>${cur.customer.name} (${cur.customer.phone})</strong><div>العنوان: ${cur.customer.address}</div><div style="margin-top:6px;">${itemsHtml}</div><div style="margin-top:6px;"><strong>الإجمالي: ${cur.total} ${currencyLabel}</strong></div></div>`;
     }
-
     function renderSupStats() {
-      const totalOrders = orders.length;
-      const confirmed = orders.filter((o) => o.supConfirmed || o.status === "مؤكد" || o.status === "جاري الشحن" || o.status === "تم التوصيل").length;
-      const sales = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const elOrders = document.getElementById("statOrdersCount");
-      if (!elOrders) return;
-      elOrders.textContent = String(totalOrders);
-      document.getElementById("statConfirmedCount").textContent = String(confirmed);
-      document.getElementById("statSalesTotal").textContent = sales + " " + currencyLabel;
+      const elOrders = document.getElementById("statOrdersCount"); if (!elOrders) return;
+      elOrders.textContent = String(orders.length);
+      document.getElementById("statConfirmedCount").textContent = String(orders.filter((o) => o.supConfirmed || o.status === "مؤكد" || o.status === "جاري الشحن" || o.status === "تم التوصيل").length);
+      document.getElementById("statSalesTotal").textContent = orders.reduce((s, o) => s + (Number(o.total) || 0), 0) + " " + currencyLabel;
       document.getElementById("statSupsCount").textContent = String(extraSupervisors.length + 1);
     }
-
     function renderAdminOrdersList() {
-      const wrap = document.getElementById("adminOrdersList");
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("adminOrdersList"); wrap.innerHTML = "";
       const q = orderSearchTerm.trim().toLowerCase();
       const filtered = orders.filter((o) => !q || String(o.orderCode).toLowerCase().includes(q) || String(o.customer?.phone || "").toLowerCase().includes(q) || String(o.customer?.name || "").toLowerCase().includes(q));
-      if (!filtered.length) {
-        wrap.innerHTML = "<div style='color:var(--ink-muted);font-size:0.8rem;'>لا توجد طلبات حالياً.</div>";
-        return;
-      }
+      if (!filtered.length) { wrap.innerHTML = "<div style='color:var(--ink-muted);font-size:0.8rem;'>لا توجد طلبات حالياً.</div>"; return; }
       filtered.forEach((o) => {
-        const row = document.createElement("div");
-        row.className = "admin-row";
-        row.style.flexDirection = "column";
-        row.style.alignItems = "stretch";
-        row.innerHTML = `
-          <div style="display:flex;justify-content:space-between;">
-            <strong>${o.customer.name} (${o.customer.phone}) • ${o.orderCode}</strong>
-            <span class="status-badge ${o.status === "تم التوصيل" ? "delivered" : ""}">${o.status}</span>
-          </div>
-          <div style="font-size:0.74rem;color:var(--ink-muted);margin:4px 0;">${o.customer.address} • ${o.total} ${currencyLabel}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="small-btn ok" data-act="confirm">تأكيد</button>
-            <button type="button" class="small-btn wa" data-act="wa">واتساب</button>
-            <button type="button" class="small-btn" data-act="ship">جاري الشحن</button>
-            <button type="button" class="small-btn" data-act="done">تم التوصيل</button>
-            <button type="button" class="small-btn" data-act="track">فتح المتابعة</button>
-          </div>`;
-        row.querySelector('[data-act="confirm"]').onclick = async () => {
-          o.status = "مؤكد"; o.supConfirmed = true; writeStore(K_ORDERS, orders);
-          await postToCloud({ action: "upsert", order: o }); renderSupStats(); renderAdminOrdersList(); renderOrderPage();
-        };
-        row.querySelector('[data-act="wa"]').onclick = () => {
-          const ph = String(o.customer.phone || "").replace(/\D+/g, "");
-          const intl = ph.startsWith("01") ? "20" + ph : ph;
-          window.open(`https://wa.me/${intl}?text=${encodeURIComponent("تم تأكيد طلبك " + o.orderCode + " من ElSaad Shop")}`, "_blank");
-        };
-        row.querySelector('[data-act="ship"]').onclick = async () => {
-          o.status = "جاري الشحن"; writeStore(K_ORDERS, orders);
-          await postToCloud({ action: "upsert", order: o }); renderSupStats(); renderAdminOrdersList(); renderOrderPage();
-        };
-        row.querySelector('[data-act="done"]').onclick = async () => {
-          o.status = "تم التوصيل"; writeStore(K_ORDERS, orders);
-          await postToCloud({ action: "upsert", order: o }); renderSupStats(); renderAdminOrdersList(); renderOrderPage();
-        };
+        const row = document.createElement("div"); row.className = "admin-row"; row.style.flexDirection = "column"; row.style.alignItems = "stretch";
+        row.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>${o.customer.name} (${o.customer.phone}) • ${o.orderCode}</strong><span class="status-badge ${o.status === "تم التوصيل" ? "delivered" : ""}">${o.status}</span></div><div style="font-size:0.74rem;color:var(--ink-muted);margin:4px 0;">${o.customer.address} • ${o.total} ${currencyLabel}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="small-btn ok" data-act="confirm">تأكيد</button><button type="button" class="small-btn wa" data-act="wa">واتساب</button><button type="button" class="small-btn" data-act="ship">جاري الشحن</button><button type="button" class="small-btn" data-act="done">تم التوصيل</button><button type="button" class="small-btn" data-act="track">فتح المتابعة</button></div>`;
+        const upd = async (st, conf = false) => { o.status = st; if (conf) o.supConfirmed = true; writeStore(K_ORDERS, orders); await postToCloud({ action: "upsert", order: o }); renderSupStats(); renderAdminOrdersList(); renderOrderPage(); };
+        row.querySelector('[data-act="confirm"]').onclick = () => upd("مؤكد", true);
+        row.querySelector('[data-act="wa"]').onclick = () => { const ph = String(o.customer.phone || "").replace(/\D+/g, ""); window.open(`https://wa.me/${ph.startsWith("01") ? "20" + ph : ph}?text=${encodeURIComponent("تم تأكيد طلبك " + o.orderCode + " من ElSaad Shop")}`, "_blank"); };
+        row.querySelector('[data-act="ship"]').onclick = () => upd("جاري الشحن");
+        row.querySelector('[data-act="done"]').onclick = () => upd("تم التوصيل");
         row.querySelector('[data-act="track"]').onclick = () => openOrderPage(o.orderCode);
         wrap.appendChild(row);
       });
     }
-
     function renderSupervisorsList() {
-      const wrap = document.getElementById("supervisorsList");
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("supervisorsList"); wrap.innerHTML = "";
       extraSupervisors.forEach((s) => {
-        const row = document.createElement("div");
-        row.className = "admin-row";
+        const row = document.createElement("div"); row.className = "admin-row";
         row.innerHTML = `<div><strong>${s.name}</strong><div style="font-size:0.72rem;color:var(--ink-muted);">كود: ${s.code}</div></div>`;
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "small-btn danger"; del.textContent = "حذف";
-        del.onclick = async () => {
-          extraSupervisors = extraSupervisors.filter((x) => x.code !== s.code);
-          writeStore(K_SUPS, extraSupervisors);
-          await postToCloud({ action: "deleteSupervisor", code: s.code });
-          renderSupStats(); renderSupervisorsList();
-        };
-        row.appendChild(del);
-        wrap.appendChild(row);
+        const del = document.createElement("button"); del.type = "button"; del.className = "small-btn danger"; del.textContent = "حذف";
+        del.onclick = async () => { extraSupervisors = extraSupervisors.filter((x) => x.code !== s.code); writeStore(K_SUPS, extraSupervisors); await postToCloud({ action: "deleteSupervisor", code: s.code }); renderSupStats(); renderSupervisorsList(); };
+        row.appendChild(del); wrap.appendChild(row);
       });
     }
-
     function renderAdminCategoriesList() {
-      const wrap = document.getElementById("adminCatsList");
-      if (!wrap) return;
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("adminCatsList"); if (!wrap) return; wrap.innerHTML = "";
       getAllCategories().forEach((c) => {
-        const row = document.createElement("div");
-        row.className = "admin-row";
-        row.innerHTML = `<strong>${c}</strong>`;
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "small-btn danger"; del.textContent = "حذف";
-        del.onclick = async () => {
-          customCategories = customCategories.filter((x) => x !== c);
-          writeStore(K_CATS, customCategories);
-          renderCats(); renderCategorySelects(); renderAdminCategoriesList();
-          await syncProductsToGitHub(true);
-        };
-        row.appendChild(del);
-        wrap.appendChild(row);
+        const row = document.createElement("div"); row.className = "admin-row"; row.innerHTML = `<strong>${c}</strong>`;
+        const del = document.createElement("button"); del.type = "button"; del.className = "small-btn danger"; del.textContent = "حذف";
+        del.onclick = async () => { customCategories = customCategories.filter((x) => x !== c); writeStore(K_CATS, customCategories); renderCats(); renderCategorySelects(); renderAdminCategoriesList(); await syncProductsToGitHub(true); };
+        row.appendChild(del); wrap.appendChild(row);
       });
     }
-
     function renderAdminList() {
       document.getElementById("prodCount").textContent = String(products.length);
-      const wrap = document.getElementById("adminList");
-      wrap.innerHTML = "";
+      const wrap = document.getElementById("adminList"); wrap.innerHTML = "";
       products.forEach((p) => {
-        const row = document.createElement("div");
-        row.className = "admin-row";
+        const row = document.createElement("div"); row.className = "admin-row";
         row.innerHTML = `<div><strong>${p.name}</strong><div style="font-size:0.72rem;color:var(--ink-muted);">${p.price} ${currencyLabel} • ${p.category}</div></div>`;
-        const acts = document.createElement("div");
-        acts.style.display = "flex"; acts.style.gap = "5px";
+        const acts = document.createElement("div"); acts.style.display = "flex"; acts.style.gap = "5px";
         const edit = document.createElement("button"); edit.type = "button"; edit.className = "small-btn"; edit.textContent = "تعديل";
-        edit.onclick = () => {
-          const f = document.getElementById("editProdForm");
-          f.style.display = "block";
-          document.getElementById("editId").value = p.id;
-          document.getElementById("editPName").value = p.name;
-          document.getElementById("editPColors").value = p.colors.join("، ");
-          document.getElementById("editPPrice").value = p.price;
-          document.getElementById("editPDiscount").value = p.discount;
-          document.getElementById("editPCat").value = p.category;
-          document.getElementById("editPImgs").value = p.images.join("\n");
-          document.getElementById("editPDesc").value = p.desc;
-        };
+        edit.onclick = () => { const f = document.getElementById("editProdForm"); f.style.display = "block"; document.getElementById("editId").value = p.id; document.getElementById("editPName").value = p.name; document.getElementById("editPColors").value = p.colors.join("، "); document.getElementById("editPPrice").value = p.price; document.getElementById("editPDiscount").value = p.discount; document.getElementById("editPCat").value = p.category; document.getElementById("editPImgs").value = p.images.join("\n"); document.getElementById("editPDesc").value = p.desc; };
         const del = document.createElement("button"); del.type = "button"; del.className = "small-btn danger"; del.textContent = "حذف";
-        del.onclick = async () => {
-          products = products.filter((x) => x.id !== p.id);
-          writeStore(K_PRODS, products);
-          renderGrid(); renderAdminList();
-          await syncProductsToGitHub(true);
-        };
-        acts.appendChild(edit); acts.appendChild(del);
-        row.appendChild(acts);
-        wrap.appendChild(row);
+        del.onclick = async () => { products = products.filter((x) => x.id !== p.id); writeStore(K_PRODS, products); renderGrid(); renderAdminList(); await syncProductsToGitHub(true); };
+        acts.appendChild(edit); acts.appendChild(del); row.appendChild(acts); wrap.appendChild(row);
       });
     }
-
     async function openSupervisorPage() {
       updateAuthButtons();
       document.getElementById("supRoleBanner").textContent = "الحساب النشط: " + (loggedInSupervisor ? loggedInSupervisor.name : "مشرف");
-      document.getElementById("ordersEndpointInput").value = ordersEndpoint;
-      document.getElementById("ghTokenInput").value = ghToken;
-      renderSupStats();
-      renderAdminOrdersList();
-      renderAdminCategoriesList();
-      renderCategorySelects();
-      renderAdminList();
-      renderSupervisorsList();
+      document.getElementById("ordersEndpointInput").value = ordersEndpoint; document.getElementById("ghTokenInput").value = ghToken;
+      renderSupStats(); renderAdminOrdersList(); renderAdminCategoriesList(); renderCategorySelects(); renderAdminList(); renderSupervisorsList();
       showPage("supervisorPage", "#admin");
       await pullFromCloud(true);
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.getElementById("supervisorPage").classList.contains("active")) pullFromCloud(false);
+      }, 15000);
     }
 
     function bindEvents() {
@@ -1241,14 +971,7 @@
       document.querySelectorAll("[data-close-drawers]").forEach((b) => b.onclick = closeDrawers);
       document.querySelectorAll("[data-close-modals]").forEach((b) => b.onclick = closeModals);
       document.querySelectorAll("[data-page]").forEach((b) => b.onclick = () => showPage(b.dataset.page));
-      document.querySelectorAll("[data-info]").forEach((b) => b.onclick = () => {
-        closeDrawers();
-        document.getElementById("infoTitle").textContent = b.dataset.info === "about" ? "عن المتجر" : "المدفوعات";
-        document.getElementById("infoBody").innerHTML = b.dataset.info === "about"
-          ? "<p>ElSaad Shop (السعد شوب) للجلاليب اليدوي والمصري والبشوت.</p>"
-          : "<p>الدفع كاش عند الاستلام أو محفظة / إنستاباي.</p>";
-        document.getElementById("infoModal").classList.add("open");
-      });
+      document.querySelectorAll("[data-info]").forEach((b) => b.onclick = () => { closeDrawers(); document.getElementById("infoTitle").textContent = b.dataset.info === "about" ? "عن المتجر" : "المدفوعات"; document.getElementById("infoBody").innerHTML = b.dataset.info === "about" ? "<p>ElSaad Shop (السعد شوب) للجلاليب اليدوي والمصري والبشوت.</p>" : "<p>الدفع كاش عند الاستلام أو محفظة / إنستاباي.</p>"; document.getElementById("infoModal").classList.add("open"); });
       document.getElementById("brandHomeBtn").onclick = () => showPage("storePage");
       document.getElementById("backToStoreBtn").onclick = () => showPage("storePage");
       document.getElementById("orderBackStoreBtn").onclick = () => showPage("storePage");
@@ -1260,180 +983,47 @@
       document.getElementById("refreshOrdersCloudBtn").onclick = () => pullFromCloud(true);
       document.getElementById("orderSearchInput").oninput = (e) => { orderSearchTerm = e.target.value; renderAdminOrdersList(); };
       document.getElementById("resetStartOrdersBtn").onclick = resetAndStartFreshOrders;
-      document.getElementById("topLogoutBtn").onclick = performLogout;
-      document.getElementById("drawerLogoutBtn").onclick = performLogout;
-      document.getElementById("supLogoutBtn").onclick = performLogout;
-
-      const openLogin = () => {
-        closeDrawers();
-        if (loggedInSupervisor) return openSupervisorPage();
-        document.getElementById("loginModal").classList.add("open");
-      };
-      document.getElementById("topLoginBtn").onclick = openLogin;
-      document.getElementById("openLoginBtn").onclick = openLogin;
-
+      document.getElementById("topLogoutBtn").onclick = performLogout; document.getElementById("drawerLogoutBtn").onclick = performLogout; document.getElementById("supLogoutBtn").onclick = performLogout;
+      const openLogin = () => { closeDrawers(); if (loggedInSupervisor) return openSupervisorPage(); document.getElementById("loginModal").classList.add("open"); };
+      document.getElementById("topLoginBtn").onclick = openLogin; document.getElementById("openLoginBtn").onclick = openLogin;
       document.getElementById("loginForm").onsubmit = async (e) => {
-        e.preventDefault();
-        await pullFromCloud(false);
-        const id = document.getElementById("loginIdInput").value.trim();
-        const pass = document.getElementById("loginPassInput").value.trim();
-        if (id === MAIN_SUP_ID && pass === MAIN_SUP_PASS) {
-          loggedInSupervisor = { name: "المشرف الأساسي", role: "main" };
-          writeStore(K_SUP_SESSION, loggedInSupervisor);
-          return openSupervisorPage();
-        }
+        e.preventDefault(); await pullFromCloud(false);
+        const id = document.getElementById("loginIdInput").value.trim(), pass = document.getElementById("loginPassInput").value.trim();
+        if (id === MAIN_SUP_ID && pass === MAIN_SUP_PASS) { loggedInSupervisor = { name: "المشرف الأساسي", role: "main" }; writeStore(K_SUP_SESSION, loggedInSupervisor); return openSupervisorPage(); }
         const found = extraSupervisors.find((s) => s.code === id && s.pass === pass);
-        if (found) {
-          loggedInSupervisor = { name: found.name, role: "sub" };
-          writeStore(K_SUP_SESSION, loggedInSupervisor);
-          return openSupervisorPage();
-        }
+        if (found) { loggedInSupervisor = { name: found.name, role: "sub" }; writeStore(K_SUP_SESSION, loggedInSupervisor); return openSupervisorPage(); }
         showToast("بيانات الدخول غير صحيحة");
       };
-
-      document.querySelectorAll(".sup-tab-btn").forEach((btn) => {
-        btn.onclick = () => {
-          document.querySelectorAll(".sup-tab-btn").forEach((b) => b.classList.remove("active"));
-          document.querySelectorAll(".sup-panel").forEach((p) => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById(btn.dataset.supTab).classList.add("active");
-        };
-      });
-
-      document.getElementById("addCatBtn").onclick = async () => {
-        const name = document.getElementById("newCatNameInput").value.trim();
-        if (!name) return;
-        if (!customCategories.includes(name)) customCategories.unshift(name);
-        writeStore(K_CATS, customCategories);
-        document.getElementById("addPCat").value = name;
-        document.getElementById("newCatNameInput").value = "";
-        renderCats(); renderCategorySelects(); renderAdminCategoriesList();
-        await syncProductsToGitHub(true);
-      };
-
-      document.getElementById("addPCatSelect").onchange = (e) => {
-        if (e.target.value) document.getElementById("addPCat").value = e.target.value;
-      };
-
+      document.querySelectorAll(".sup-tab-btn").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".sup-tab-btn").forEach((b) => b.classList.remove("active")); document.querySelectorAll(".sup-panel").forEach((p) => p.classList.remove("active")); btn.classList.add("active"); document.getElementById(btn.dataset.supTab).classList.add("active"); }; });
+      document.getElementById("addCatBtn").onclick = async () => { const name = document.getElementById("newCatNameInput").value.trim(); if (!name) return; if (!customCategories.includes(name)) customCategories.unshift(name); writeStore(K_CATS, customCategories); document.getElementById("addPCat").value = name; document.getElementById("newCatNameInput").value = ""; renderCats(); renderCategorySelects(); renderAdminCategoriesList(); await syncProductsToGitHub(true); };
+      document.getElementById("addPCatSelect").onchange = (e) => { if (e.target.value) document.getElementById("addPCat").value = e.target.value; };
       document.getElementById("addProdForm").onsubmit = async (e) => {
         e.preventDefault();
         const urlImgs = document.getElementById("addPImgs").value.split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean);
         const fileImgs = await readFilesAsDataUrls(document.getElementById("addPImgFiles").files);
-        const imgs = [...urlImgs, ...fileImgs];
-        const prod = normalizeProduct({
-          id: "p_" + Date.now(),
-          name: document.getElementById("addPName").value.trim(),
-          colors: document.getElementById("addPColors").value,
-          price: Number(document.getElementById("addPPrice").value),
-          discount: Number(document.getElementById("addPDiscount").value) || 0,
-          category: document.getElementById("addPCat").value.trim(),
-          images: imgs.length ? imgs : [LOGO_DEFAULT],
-          desc: document.getElementById("addPDesc").value.trim()
-        });
-        products.unshift(prod);
-        writeStore(K_PRODS, products);
-        e.target.reset();
-        renderCats(); renderGrid(); renderAdminList();
-        showToast("تمت إضافة المنتج");
-        await syncProductsToGitHub(true);
+        const prod = normalizeProduct({ id: "p_" + Date.now(), name: document.getElementById("addPName").value.trim(), colors: document.getElementById("addPColors").value, price: Number(document.getElementById("addPPrice").value), discount: Number(document.getElementById("addPDiscount").value) || 0, category: document.getElementById("addPCat").value.trim(), images: [...urlImgs, ...fileImgs].length ? [...urlImgs, ...fileImgs] : [LOGO_DEFAULT], desc: document.getElementById("addPDesc").value.trim() });
+        products.unshift(prod); writeStore(K_PRODS, products); e.target.reset(); renderCats(); renderGrid(); renderAdminList(); showToast("تمت إضافة المنتج"); await syncProductsToGitHub(true);
       };
-
       document.getElementById("editProdForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const id = document.getElementById("editId").value;
-        const idx = products.findIndex((x) => x.id === id);
-        if (idx === -1) return;
+        e.preventDefault(); const id = document.getElementById("editId").value, idx = products.findIndex((x) => x.id === id); if (idx === -1) return;
         const imgs = document.getElementById("editPImgs").value.split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean);
-        products[idx] = normalizeProduct({
-          ...products[idx],
-          name: document.getElementById("editPName").value.trim(),
-          colors: document.getElementById("editPColors").value,
-          price: Number(document.getElementById("editPPrice").value),
-          discount: Number(document.getElementById("editPDiscount").value) || 0,
-          category: document.getElementById("editPCat").value.trim(),
-          images: imgs.length ? imgs : products[idx].images,
-          desc: document.getElementById("editPDesc").value.trim()
-        });
-        writeStore(K_PRODS, products);
-        document.getElementById("editProdForm").style.display = "none";
-        renderCats(); renderGrid(); renderAdminList();
-        showToast("تم حفظ التعديلات");
-        await syncProductsToGitHub(true);
+        products[idx] = normalizeProduct({ ...products[idx], name: document.getElementById("editPName").value.trim(), colors: document.getElementById("editPColors").value, price: Number(document.getElementById("editPPrice").value), discount: Number(document.getElementById("editPDiscount").value) || 0, category: document.getElementById("editPCat").value.trim(), images: imgs.length ? imgs : products[idx].images, desc: document.getElementById("editPDesc").value.trim() });
+        writeStore(K_PRODS, products); document.getElementById("editProdForm").style.display = "none"; renderCats(); renderGrid(); renderAdminList(); showToast("تم حفظ التعديلات"); await syncProductsToGitHub(true);
       };
       document.getElementById("cancelEditBtn").onclick = () => { document.getElementById("editProdForm").style.display = "none"; };
-
-      document.getElementById("saveLogoBtn").onclick = async () => {
-        const files = await readFilesAsDataUrls(document.getElementById("logoFileInput").files);
-        const val = files[0] || document.getElementById("logoUrlInput").value.trim();
-        writeStore(K_LOGO, val); applyLogo(); showToast("تم حفظ اللوجو");
-      };
-
-      document.getElementById("saveOrdersEndpointBtn").onclick = () => {
-        ordersEndpoint = document.getElementById("ordersEndpointInput").value.trim() || DEFAULT_ORDERS_ENDPOINT;
-        writeStore(K_ORDERS_ENDPOINT, ordersEndpoint);
-        showToast("تم حفظ رابط السحابة");
-      };
-
-      document.getElementById("saveGhTokenBtn").onclick = () => {
-        ghToken = document.getElementById("ghTokenInput").value.trim();
-        writeStore(K_GH_TOKEN, ghToken);
-        showToast("تم حفظ التوكن");
-      };
-
-      document.getElementById("syncNowBtn").onclick = async () => {
-        await syncProductsToGitHub(false);
-        await pullFromCloud(true);
-      };
-
-      document.getElementById("addSupForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const sup = {
-          name: document.getElementById("supNameInput").value.trim(),
-          code: document.getElementById("supCodeInput").value.trim(),
-          pass: document.getElementById("supPassCreateInput").value.trim()
-        };
-        mergeSupervisors([sup]);
-        renderSupStats(); renderSupervisorsList();
-        e.target.reset();
-        await postToCloud({ action: "upsertSupervisor", supervisor: sup });
-        showToast("تم حفظ المشرف في السحابة");
-      };
-
-      document.querySelectorAll(".disc-presets").forEach((g) => {
-        const target = document.getElementById(g.dataset.targetDisc);
-        g.querySelectorAll(".disc-chip").forEach((c) => c.onclick = () => { if (target) target.value = c.dataset.disc; });
-      });
-
-      document.getElementById("confirmOrderBtn").onclick = () => {
-        if (!cart.length) return showToast("السلة فارغة");
-        document.getElementById("checkoutFormBox").classList.add("open");
-        document.getElementById("custNameInput").value = customerInfo.name || "";
-        document.getElementById("custPhoneInput").value = customerInfo.phone || "";
-        document.getElementById("custAddressInput").value = customerInfo.address || "";
-        initMap();
-      };
-      document.getElementById("locateMeBtn").onclick = () => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition((pos) => {
-          customerInfo.lat = pos.coords.latitude; customerInfo.lng = pos.coords.longitude;
-          writeStore(K_CUSTOMER, customerInfo);
-          if (mapInstance && mapMarker) { mapInstance.setView([pos.coords.latitude, pos.coords.longitude], 16); mapMarker.setLatLng([pos.coords.latitude, pos.coords.longitude]); }
-          document.getElementById("mapCoordsNote").textContent = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-        });
-      };
+      document.getElementById("saveLogoBtn").onclick = async () => { const files = await readFilesAsDataUrls(document.getElementById("logoFileInput").files); writeStore(K_LOGO, files[0] || document.getElementById("logoUrlInput").value.trim()); applyLogo(); showToast("تم حفظ اللوجو"); };
+      document.getElementById("saveOrdersEndpointBtn").onclick = () => { ordersEndpoint = document.getElementById("ordersEndpointInput").value.trim() || DEFAULT_ORDERS_ENDPOINT; writeStore(K_ORDERS_ENDPOINT, ordersEndpoint); showToast("تم حفظ رابط السحابة"); };
+      document.getElementById("saveGhTokenBtn").onclick = () => { ghToken = document.getElementById("ghTokenInput").value.trim(); writeStore(K_GH_TOKEN, ghToken); showToast("تم حفظ التوكن"); };
+      document.getElementById("syncNowBtn").onclick = async () => { await syncProductsToGitHub(false); await pullFromCloud(true); };
+      document.getElementById("addSupForm").onsubmit = async (e) => { e.preventDefault(); const sup = { name: document.getElementById("supNameInput").value.trim(), code: document.getElementById("supCodeInput").value.trim(), pass: document.getElementById("supPassCreateInput").value.trim() }; mergeSupervisors([sup]); renderSupStats(); renderSupervisorsList(); e.target.reset(); await postToCloud({ action: "upsertSupervisor", supervisor: sup }); showToast("تم حفظ المشرف في السحابة"); };
+      document.querySelectorAll(".disc-presets").forEach((g) => { const target = document.getElementById(g.dataset.targetDisc); g.querySelectorAll(".disc-chip").forEach((c) => c.onclick = () => { if (target) target.value = c.dataset.disc; }); });
+      document.getElementById("confirmOrderBtn").onclick = () => { if (!cart.length) return showToast("السلة فارغة"); document.getElementById("checkoutFormBox").classList.add("open"); document.getElementById("custNameInput").value = customerInfo.name || ""; document.getElementById("custPhoneInput").value = customerInfo.phone || ""; document.getElementById("custAddressInput").value = customerInfo.address || ""; initMap(); };
+      document.getElementById("locateMeBtn").onclick = () => { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition((pos) => { customerInfo.lat = pos.coords.latitude; customerInfo.lng = pos.coords.longitude; writeStore(K_CUSTOMER, customerInfo); if (mapInstance && mapMarker) { mapInstance.setView([pos.coords.latitude, pos.coords.longitude], 16); mapMarker.setLatLng([pos.coords.latitude, pos.coords.longitude]); } document.getElementById("mapCoordsNote").textContent = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; }); };
       document.getElementById("submitOrderBtn").onclick = submitOrder;
       document.getElementById("sortSelect").onchange = (e) => { currentSort = e.target.value; currentPage = 1; renderGrid(); };
       document.getElementById("topSearchCatSelect").onchange = (e) => { currentCat = e.target.value; currentPage = 1; renderCats(); renderGrid(); };
-      document.getElementById("searchInput").oninput = (e) => {
-        searchTerm = e.target.value; currentPage = 1;
-        document.getElementById("clearSearchBtn").classList.toggle("visible", Boolean(searchTerm.trim()));
-        renderGrid();
-      };
-      document.getElementById("clearSearchBtn").onclick = () => {
-        searchTerm = ""; document.getElementById("searchInput").value = "";
-        document.getElementById("clearSearchBtn").classList.remove("visible");
-        renderGrid();
-      };
+      document.getElementById("searchInput").oninput = (e) => { searchTerm = e.target.value; currentPage = 1; document.getElementById("clearSearchBtn").classList.toggle("visible", Boolean(searchTerm.trim())); renderGrid(); };
+      document.getElementById("clearSearchBtn").onclick = () => { searchTerm = ""; document.getElementById("searchInput").value = ""; document.getElementById("clearSearchBtn").classList.remove("visible"); renderGrid(); };
     }
 
     async function loadCatalog() {
@@ -1441,25 +1031,14 @@
         const res = await fetch("./products.json?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.products) && data.products.length) {
-            products = data.products.map((p, i) => normalizeProduct(p, i));
-            writeStore(K_PRODS, products);
-          }
-          if (Array.isArray(data.categories)) {
-            customCategories = data.categories;
-            writeStore(K_CATS, customCategories);
-          }
+          if (Array.isArray(data.products) && data.products.length) { products = data.products.map((p, i) => normalizeProduct(p, i)); writeStore(K_PRODS, products); }
+          if (Array.isArray(data.categories)) { customCategories = data.categories; writeStore(K_CATS, customCategories); }
         }
       } catch (_) {}
       renderCats(); renderGrid();
     }
 
-    applyLogo();
-    updateAuthButtons();
-    bindEvents();
-    refreshCart();
-    loadCatalog();
-    pullFromCloud(false);
+    applyLogo(); updateAuthButtons(); bindEvents(); refreshCart(); loadCatalog(); pullFromCloud(false);
     if (window.location.hash === "#admin" && loggedInSupervisor) openSupervisorPage();
   </script>
 </body>
