@@ -21,6 +21,7 @@
       --ink: #1e242b;
       --ink-muted: #5c6672;
       --border: #dfe3e8;
+      --wa: #1ea853;
       --danger: #b3261e;
       --sale: #a61c1c;
       --ok: #157a3c;
@@ -559,7 +560,7 @@
       background: var(--gold);
     }
 
-    /* Pagination Bar (20 items per page minimum/cap) */
+    /* Pagination Bar (20 items per page) */
     .pagination-bar {
       margin-top: 18px;
       background: #ffffff;
@@ -851,6 +852,12 @@
       border-color: var(--navy);
     }
 
+    .nav-btn.logout-btn {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
     .cart-card {
       display: flex;
       align-items: center;
@@ -1084,6 +1091,12 @@
       border-color: var(--ok);
     }
 
+    .small-btn.wa {
+      background: var(--wa);
+      color: #ffffff;
+      border-color: var(--wa);
+    }
+
     .small-btn.danger {
       background: var(--danger);
       color: #ffffff;
@@ -1155,6 +1168,7 @@
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
       <button type="button" class="top-btn" id="topLoginBtn">تسجيل الدخول</button>
+      <button type="button" class="top-btn" id="topLogoutBtn" style="display:none; background:#fdecec; color:var(--danger); border-color:#f5c2c0;">تسجيل الخروج</button>
       <button type="button" class="top-btn" id="cartOpenBtn">
         <span>🛒 السلة</span>
         <span class="cart-badge" id="cartCount">0</span>
@@ -1456,6 +1470,7 @@
         <button type="button" class="nav-btn" data-info="payments">المدفوعات</button>
         <button type="button" class="nav-btn" data-info="about">عن المتجر</button>
         <button type="button" class="nav-btn login-btn" id="openLoginBtn">تسجيل الدخول</button>
+        <button type="button" class="nav-btn logout-btn" id="drawerLogoutBtn" style="display:none;">تسجيل الخروج</button>
       </div>
     </div>
   </aside>
@@ -1629,6 +1644,43 @@
 
     let mapInstance = null;
     let mapMarker = null;
+
+    function toWhatsAppInternational(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("01") && digits.length === 11) {
+        return "20" + digits;
+      }
+      return digits;
+    }
+
+    function updateAuthButtons() {
+      const topLogin = document.getElementById("topLoginBtn");
+      const topLogout = document.getElementById("topLogoutBtn");
+      const drawerLogin = document.getElementById("openLoginBtn");
+      const drawerLogout = document.getElementById("drawerLogoutBtn");
+
+      if (loggedInSupervisor) {
+        if (topLogin) topLogin.textContent = "لوحة المشرف";
+        if (topLogout) topLogout.style.display = "inline-flex";
+        if (drawerLogin) drawerLogin.textContent = "لوحة المشرفين";
+        if (drawerLogout) drawerLogout.style.display = "block";
+      } else {
+        if (topLogin) topLogin.textContent = "تسجيل الدخول";
+        if (topLogout) topLogout.style.display = "none";
+        if (drawerLogin) drawerLogin.textContent = "تسجيل الدخول";
+        if (drawerLogout) drawerLogout.style.display = "none";
+      }
+    }
+
+    function performLogout() {
+      loggedInSupervisor = null;
+      updateAuthButtons();
+      closeDrawers();
+      closeModals();
+      showPage("storePage");
+      showToast("تم تسجيل الخروج بنجاح");
+    }
 
     function normalizeProduct(p, idx = 0) {
       const imgs = Array.isArray(p.images) && p.images.length
@@ -2443,6 +2495,7 @@
         orderCode: uniqueCode,
         date: new Date().toLocaleString("ar-EG"),
         status: "جاري التوصيل",
+        supConfirmed: false,
         customer: { ...customerInfo },
         items: cart.map((c) => ({ ...c })),
         total
@@ -2475,13 +2528,50 @@
       openInfo("orders");
     }
 
+    function sendOrderWhatsAppToCustomer(ord) {
+      const cust = ord.customer || {};
+      const phone = toWhatsAppInternational(cust.phone || "");
+      if (!phone) {
+        showToast("رقم تليفون العميل غير مسجل");
+        return;
+      }
+      const mapText = (typeof cust.lat === "number" && typeof cust.lng === "number")
+        ? ("https://maps.google.com/?q=" + cust.lat.toFixed(6) + "," + cust.lng.toFixed(6))
+        : "غير محدد على الخريطة";
+
+      const itemsLines = (ord.items || []).map((it, idx) => {
+        return (
+          (idx + 1) + ". *" + it.name + "* (" + (it.color || "أساسي") + ") — الكمية: " + it.qty + " × " + it.price + " " + currencyLabel
+        );
+      }).join("\n");
+
+      const msg = [
+        "تم *تأكيد طلبك* من *ElSaad Shop* (السعد شوب)",
+        "• كود الطلب الخاص: *" + (ord.orderCode || "---") + "*",
+        "• حالة الطلب: *" + (ord.status || "جاري التوصيل") + "*",
+        "• الاسم: *" + (cust.name || "عميل") + "*",
+        "• رقم التليفون: " + (cust.phone || "---"),
+        "• العنوان بالتفصيل: " + (cust.address || "---"),
+        "• موقع الخريطة: " + mapText,
+        "",
+        "تفاصيل الطلب:",
+        itemsLines,
+        "",
+        "*الإجمالي: " + ord.total + " " + currencyLabel + "*"
+      ].join("\n");
+
+      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
+      window.open(waUrl, "_blank", "noopener");
+    }
+
     function confirmOrderFromSupervisor(orderIdx) {
       const ord = orders[orderIdx];
       if (!ord) return;
       ord.status = "جاري التوصيل";
+      ord.supConfirmed = true;
       writeStore(K_ORDERS, orders);
       renderAdminOrdersList();
-      showToast("تم تأكيد الطلب (" + ord.orderCode + ") — الحالة: جاري التوصيل");
+      showToast("تم تأكيد الطلب (" + ord.orderCode + ") — ظهر زر واتساب للمستخدم");
     }
 
     function advanceOrderStage(orderIdx, nextStage) {
@@ -2540,7 +2630,7 @@
         topLine.style.alignItems = "center";
         topLine.style.gap = "6px";
         topLine.innerHTML =
-          "<strong>" + (cust.name || "عميل") + " • كود الطلب: " + (o.orderCode || "---") + "</strong>" +
+          "<strong>" + (cust.name || "عميل") + " (" + (cust.phone || "---") + ") • كود: " + (o.orderCode || "---") + "</strong>" +
           "<span class='status-badge'>" + (o.status || "جاري التوصيل") + "</span>";
 
         const detailLine = document.createElement("div");
@@ -2558,8 +2648,20 @@
         const confirmBtn = document.createElement("button");
         confirmBtn.type = "button";
         confirmBtn.className = "small-btn ok";
-        confirmBtn.textContent = "تأكيد الطلب";
+        confirmBtn.textContent = o.supConfirmed ? "تم تأكيد الطلب ✓" : "تأكيد الطلب";
         confirmBtn.addEventListener("click", () => confirmOrderFromSupervisor(idx));
+
+        actions.appendChild(confirmBtn);
+
+        // WhatsApp button strictly for supervisor after confirming the order
+        if (o.supConfirmed) {
+          const waBtn = document.createElement("button");
+          waBtn.type = "button";
+          waBtn.className = "small-btn wa";
+          waBtn.textContent = "واتساب للمستخدم (إرسال البيانات)";
+          waBtn.addEventListener("click", () => sendOrderWhatsAppToCustomer(o));
+          actions.appendChild(waBtn);
+        }
 
         const shipBtn = document.createElement("button");
         shipBtn.type = "button";
@@ -2573,7 +2675,6 @@
         deliverBtn.textContent = "تم التوصيل (بكود الطلب)";
         deliverBtn.addEventListener("click", () => advanceOrderStage(idx, "تم التوصيل"));
 
-        actions.appendChild(confirmBtn);
         actions.appendChild(shipBtn);
         actions.appendChild(deliverBtn);
 
@@ -2803,6 +2904,7 @@
     function openSupervisorPage() {
       closeDrawers();
       closeModals();
+      updateAuthButtons();
       document.getElementById("supRoleBanner").textContent =
         "الحساب النشط: " + (loggedInSupervisor ? loggedInSupervisor.name : "مشرف");
       renderAdminOrdersList();
@@ -3068,16 +3170,14 @@
       document.getElementById("cartOpenBtn").addEventListener("click", () => showDrawer("cartDrawer"));
       document.getElementById("topLoginBtn").addEventListener("click", openLoginModal);
       document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
+      document.getElementById("topLogoutBtn").addEventListener("click", performLogout);
+      document.getElementById("drawerLogoutBtn").addEventListener("click", performLogout);
+      document.getElementById("supLogoutBtn").addEventListener("click", performLogout);
       document.getElementById("backdrop").addEventListener("click", closeDrawers);
 
       document.getElementById("brandHomeBtn").addEventListener("click", () => showPage("storePage"));
       document.getElementById("backToStoreBtn").addEventListener("click", () => showPage("storePage"));
       document.getElementById("supBackStoreBtn").addEventListener("click", () => showPage("storePage"));
-      document.getElementById("supLogoutBtn").addEventListener("click", () => {
-        loggedInSupervisor = null;
-        showPage("storePage");
-        showToast("تم تسجيل الخروج");
-      });
 
       document.getElementById("scrollCatalogBtn").addEventListener("click", () => {
         showPage("storePage");
@@ -3291,6 +3391,7 @@
     }
 
     applyLogo();
+    updateAuthButtons();
     bindUiEvents();
     renderCats();
     renderGrid();
