@@ -58,7 +58,7 @@
       "orderCode": "ORD-217009G",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٢:٠٧:٤٦ ص",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "محمد علي",
         "phone": "01125736155",
