@@ -30,7 +30,7 @@
       "id": "ord_1797562999590",
       "orderCode": "ORD-893984D",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٥:٠٣:١٩ ص",
-      "status": "جاري التوصيل",
+      "status": "ملغي من المستخدم",
       "supConfirmed": false,
       "customer": {
         "name": "عبدالله سيد",
@@ -56,7 +56,7 @@
       "id": "ord_1797555710671",
       "orderCode": "ORD-487045H",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٣:٠١:٥٠ ص",
-      "status": "جاري التوصيل",
+      "status": "ملغي من المستخدم",
       "supConfirmed": true,
       "customer": {
         "name": "محمد علي",
@@ -82,7 +82,7 @@
       "id": "ord_1797555282151",
       "orderCode": "ORD-322823I",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٢:٥٤:٤٢ ص",
-      "status": "جاري التوصيل",
+      "status": "ملغي من المستخدم",
       "supConfirmed": true,
       "customer": {
         "name": "محمد علي",
@@ -108,7 +108,7 @@
       "id": "ord_1797555198663",
       "orderCode": "ORD-710543X",
       "date": "١٨‏/١٢‏/٢٠٢٦، ٢:٥٣:١٨ ص",
-      "status": "جاري التوصيل",
+      "status": "ملغي من المستخدم",
       "supConfirmed": true,
       "customer": {
         "name": "محمد علي",
