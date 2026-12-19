@@ -5,7 +5,7 @@
       "orderCode": "ORD-534500T",
       "date": "١٩‏/١٢‏/٢٠٢٦، ٣:١٣:٤٥ ص",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "Abdooo",
         "phone": "01147241632",
