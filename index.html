@@ -5,19 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>السعد شوب | AL-Saad Shop — منتجات فرعونية وجلاليب مصرية وبشت يدوي</title>
   <meta name="description" content="متجر السعد شوب AL-Saad Shop في الحسين لبيع المنتجات الفرعونية والجلاليب المصرية والبشت اليدوي." />
+  <meta name="keywords" content="السعد شوب, AL-Saad Shop, جلاليب مصرية, جلاليب يدوي, بشت يدوي, منتجات فرعونية, الحسين" />
   <link rel="canonical" href="https://uouo0112573-ship-it.github.io/AL-saad.shop/" />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:site_name" content="AL-Saad Shop | السعد شوب" />
   <meta property="og:title" content="السعد شوب | AL-Saad Shop" />
   <meta property="og:description" content="تشكيلة منتجات فرعونية وجلاليب مصرية وبشت يدوي من AL-Saad Shop." />
   <meta property="og:url" content="https://uouo0112573-ship-it.github.io/AL-saad.shop/" />
   <meta property="og:image" content="https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="السعد شوب | AL-Saad Shop" />
+  <meta name="twitter:description" content="تشكيلة منتجات فرعونية وجلاليب مصرية وبشت يدوي من AL-Saad Shop." />
+  <meta name="twitter:image" content="https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/</ا 
-    <style>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
     :root {
       --bg-page: #eef1f5;
       --bg-card: #ffffff;
@@ -1318,7 +1325,6 @@
     </div>
   </div>
 
-  <!-- PAGE 1: Storefront Catalog Page -->
   <main class="page-view active" id="storePage">
     <section class="hero-wide">
       <img src="https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png" alt="AL-Saad Shop Banner" class="hero-bg-img" id="heroBannerImg" />
@@ -1369,7 +1375,6 @@
     </section>
   </main>
 
-  <!-- PAGE 2: Full Dedicated Model Page + Same-Category Strip -->
   <section class="page-view" id="productPage">
     <div class="page-card">
       <div class="page-head-bar">
@@ -1411,7 +1416,6 @@
     </div>
   </section>
 
-  <!-- PAGE 3: Standalone Cart Page -->
   <section class="page-view" id="cartPage">
     <div class="page-card">
       <div class="page-head-bar">
@@ -1434,7 +1438,6 @@
     </div>
   </section>
 
-  <!-- PAGE 4: Standalone Checkout Page -->
   <section class="page-view" id="checkoutPage">
     <div class="page-card">
       <div class="page-head-bar">
@@ -1481,7 +1484,6 @@
     </div>
   </section>
 
-  <!-- PAGE 5: Dedicated Supervisor / Admin Page -->
   <section class="page-view" id="supervisorPage">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
       <div>
@@ -1758,7 +1760,6 @@
     const K_USED_CODES = "elsaad_used_codes_v12";
     const K_SUPS = "elsaad_sups_v12";
     const K_LOGO = "elsaad_logo_v12";
-    const K_SESSION = "elsaad_session_v12";
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
 
@@ -1890,8 +1891,6 @@
 
     function performLogout() {
       loggedInSupervisor = null;
-      delete storeMem[K_SESSION];
-      try { window.localStorage.removeItem(K_SESSION); } catch (_) {}
       updateAuthButtons();
       closeDrawers();
       closeModals();
@@ -3673,7 +3672,6 @@
 
         if (idVal === MAIN_SUP_ID && passVal === MAIN_SUP_PASS) {
           loggedInSupervisor = { name: "المشرف الأساسي", role: "main" };
-          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -3684,7 +3682,6 @@
         );
         if (matchedSup) {
           loggedInSupervisor = { name: matchedSup.name, role: "sub" };
-          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -3836,11 +3833,6 @@
 
       isInitialCatalogLoading = false;
       renderGrid();
-    }
-
-    const savedSession = readStore(K_SESSION, null);
-    if (savedSession && savedSession.role && savedSession.name) {
-      loggedInSupervisor = savedSession;
     }
 
     applyLogo();
