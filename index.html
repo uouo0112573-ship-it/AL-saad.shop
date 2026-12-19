@@ -435,7 +435,6 @@
       cursor: pointer;
     }
 
-    /* Always 2 models side-by-side per row */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -655,7 +654,6 @@
       border-color: var(--navy);
     }
 
-    /* Full Model Page + Same-Category Strip */
     .page-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -827,7 +825,6 @@
       margin-top: 2px;
     }
 
-    /* Standalone Cart & Checkout Pages */
     .cart-page-item {
       display: flex;
       align-items: center;
@@ -902,7 +899,6 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Supervisor */
     .sup-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -1755,6 +1751,7 @@
     const K_USED_CODES = "elsaad_used_codes_v12";
     const K_SUPS = "elsaad_sups_v12";
     const K_LOGO = "elsaad_logo_v12";
+    const K_SESSION = "elsaad_session_v12";
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
 
@@ -1886,6 +1883,8 @@
 
     function performLogout() {
       loggedInSupervisor = null;
+      delete storeMem[K_SESSION];
+      try { window.localStorage.removeItem(K_SESSION); } catch (_) {}
       updateAuthButtons();
       closeDrawers();
       closeModals();
@@ -3667,6 +3666,7 @@
 
         if (idVal === MAIN_SUP_ID && passVal === MAIN_SUP_PASS) {
           loggedInSupervisor = { name: "المشرف الأساسي", role: "main" };
+          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -3677,6 +3677,7 @@
         );
         if (matchedSup) {
           loggedInSupervisor = { name: matchedSup.name, role: "sub" };
+          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -3828,6 +3829,11 @@
 
       isInitialCatalogLoading = false;
       renderGrid();
+    }
+
+    const savedSession = readStore(K_SESSION, null);
+    if (savedSession && savedSession.role && savedSession.name) {
+      loggedInSupervisor = savedSession;
     }
 
     applyLogo();
