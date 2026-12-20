@@ -562,14 +562,29 @@
       display: block;
     }
 
-    .card-color-bar {
+    .card-options-wrap {
+      padding: 7px 9px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-opt-row {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      padding: 7px 9px 0;
+      align-items: center;
     }
 
-    .card-color-btn {
+    .card-opt-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .card-color-btn,
+    .card-size-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -579,13 +594,14 @@
       background: #f8fafc;
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       cursor: pointer;
       line-height: 1.2;
     }
 
-    .card-color-btn.active {
+    .card-color-btn.active,
+    .card-size-btn.active {
       background: var(--navy);
       color: #ffffff;
       border-color: var(--gold);
@@ -774,14 +790,16 @@
       display: block;
     }
 
-    .color-chips {
+    .color-chips,
+    .size-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin: 8px 0 16px;
+      margin: 8px 0 14px;
     }
 
-    .color-chip {
+    .color-chip,
+    .size-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -796,7 +814,8 @@
       cursor: pointer;
     }
 
-    .color-chip.active {
+    .color-chip.active,
+    .size-chip.active {
       background: var(--navy);
       color: #ffffff;
       border-color: var(--gold);
@@ -821,7 +840,35 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    .picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .picker-btn.selected {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--gold);
     }
 
     .related-section {
@@ -1451,9 +1498,13 @@
           <h3 id="detailNameText" style="font-size:1.34rem; font-weight:800; color:var(--navy); margin-bottom:8px;"></h3>
           <div id="detailPriceBox" style="margin-bottom:14px;"></div>
 
-          <div style="font-size:0.9rem; font-weight:800; color:var(--navy);">الألوان / المقاسات المتاحة:</div>
+          <div style="font-size:0.9rem; font-weight:800; color:var(--navy);">الألوان المتاحة:</div>
           <div class="selected-color-note" id="detailSelectedColorNote">اللون المختار: —</div>
           <div class="color-chips" id="detailColorChips"></div>
+
+          <div style="font-size:0.9rem; font-weight:800; color:var(--navy);">المقاسات المتاحة:</div>
+          <div class="selected-color-note" id="detailSelectedSizeNote">المقاس المختار: —</div>
+          <div class="size-chips" id="detailSizeChips"></div>
 
           <div style="font-size:0.9rem; font-weight:800; color:var(--navy); margin-bottom:5px;">وصف الموديل:</div>
           <p id="detailDescText" style="font-size:0.94rem; color:var(--ink-muted); margin-bottom:18px;"></p>
@@ -1589,10 +1640,22 @@
           <label>اسم المنتج</label>
           <input type="text" id="addPName" required />
         </div>
-        <div class="input-group">
-          <label>الألوان / المقاسات المتاحة (مفصولة بفاصلة)</label>
-          <input type="text" id="addPColors" placeholder="مثال: كحلي، أبيض، بيج أو XL" />
+
+        <div class="input-group" style="background:#f8fafc; padding:11px; border:1px solid var(--border); border-radius:9px;">
+          <label>المقاسات المتاحة للمنتج (اختر واحد أو أكثر)</label>
+          <div class="picker-grid" id="addSizePicker"></div>
         </div>
+
+        <div class="input-group" style="background:#f8fafc; padding:11px; border:1px solid var(--border); border-radius:9px;">
+          <label>الألوان المتاحة (اكتب أي لون تريده أو اضغط إضافة زرار لون)</label>
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <input type="text" id="addCustomColorInput" placeholder="اكتب لون مثلاً: زيتي، نبيتي، تركواز..." />
+            <button type="button" class="small-btn ok" id="addColorBtn">+ زرار لون</button>
+          </div>
+          <div class="picker-grid" id="addColorPicker"></div>
+          <input type="text" id="addPColors" style="margin-top:6px;" placeholder="الألوان المحددة (مفصولة بفاصلة)" />
+        </div>
+
         <div class="input-group">
           <label>السعر الأصلي (ج.م)</label>
           <input type="number" id="addPPrice" required min="1" />
@@ -1647,10 +1710,22 @@
           <label>اسم المنتج</label>
           <input type="text" id="editPName" required />
         </div>
-        <div class="input-group">
-          <label>الألوان / المقاسات المتاحة (مفصولة بفاصلة)</label>
-          <input type="text" id="editPColors" />
+
+        <div class="input-group" style="background:#ffffff; padding:10px; border:1px solid var(--border); border-radius:9px;">
+          <label>المقاسات المتاحة للمنتج</label>
+          <div class="picker-grid" id="editSizePicker"></div>
         </div>
+
+        <div class="input-group" style="background:#ffffff; padding:10px; border:1px solid var(--border); border-radius:9px;">
+          <label>الألوان المتاحة (اكتب أي لون تريده أو اضغط إضافة زرار لون)</label>
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <input type="text" id="editCustomColorInput" placeholder="اكتب لون جديد..." />
+            <button type="button" class="small-btn ok" id="editColorBtn">+ زرار لون</button>
+          </div>
+          <div class="picker-grid" id="editColorPicker"></div>
+          <input type="text" id="editPColors" style="margin-top:6px;" />
+        </div>
+
         <div class="input-group">
           <label>السعر الأصلي (ج.م)</label>
           <input type="number" id="editPPrice" required min="1" />
@@ -1696,7 +1771,7 @@
       </div>
 
       <div class="input-group" style="background:#f8fafc; padding:11px; border:1px solid var(--border); border-radius:9px;">
-        <label>مزامنة GitHub + التخزين الاحتياطي (products.json, orders.json, backup_snapshot.json)</label>
+        <label>مزامنة GitHub + التخزين المقسّم (products.json, orders.json, backup_snapshot.json)</label>
         <input type="password" id="ghTokenInput" placeholder="github_pat_... أو ghp_..." style="margin-bottom:6px;" />
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="small-btn" id="saveGhTokenBtn">حفظ التوكن</button>
@@ -1813,6 +1888,16 @@
     const MAIN_SUP_ID = "01125736158";
     const MAIN_SUP_PASS = "2007";
 
+    const SIZE_PRESETS = [
+      "S", "M", "L", "XL", "2XL", "3XL", "4XL",
+      "Free Size", "مقاس 1", "مقاس 2", "مقاس 3"
+    ];
+
+    const DEFAULT_COLOR_PRESETS = [
+      "كحلي", "أسود", "أبيض", "بيج", "ذهبي", "بني",
+      "رمادي", "أخضر", "أحمر", "عنابي", "زيتي", "أزرق"
+    ];
+
     const K_PRODS = "elsaad_prods_v12";
     const K_CATS = "elsaad_cats_v12";
     const K_UPDATED_AT = "elsaad_prods_updated_at_v12";
@@ -1824,12 +1909,51 @@
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
     const K_BACKUP_LOCAL = "elsaad_backup_snapshot_v1";
+    const STORAGE_CHUNK_SIZE = 280000;
 
     const storeMem = {};
+    let lastStorageWarnAt = 0;
+
+    function clearChunkedKey(key) {
+      try {
+        const metaRaw = window.localStorage.getItem(key + "__meta");
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw);
+          const count = Number(meta && meta.chunks) || 0;
+          for (let i = 0; i < count; i++) {
+            window.localStorage.removeItem(key + "__c" + i);
+          }
+          window.localStorage.removeItem(key + "__meta");
+        }
+        window.localStorage.removeItem(key);
+      } catch (_) {}
+    }
+
     function readStore(key, fallback) {
       try {
+        const metaRaw = window.localStorage.getItem(key + "__meta");
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw);
+          const count = Number(meta && meta.chunks) || 0;
+          if (count > 0) {
+            let joined = "";
+            for (let i = 0; i < count; i++) {
+              const part = window.localStorage.getItem(key + "__c" + i);
+              if (part === null) throw new Error("missing_chunk");
+              joined += part;
+            }
+            const parsed = JSON.parse(joined);
+            storeMem[key] = parsed;
+            return parsed;
+          }
+        }
         const raw = window.localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          storeMem[key] = parsed;
+          return parsed;
+        }
+        return storeMem[key] !== undefined ? storeMem[key] : fallback;
       } catch (_) {
         return storeMem[key] !== undefined ? storeMem[key] : fallback;
       }
@@ -1837,17 +1961,33 @@
 
     function writeStore(key, val) {
       storeMem[key] = val;
+      const serialized = JSON.stringify(val);
       try {
-        window.localStorage.setItem(key, JSON.stringify(val));
+        clearChunkedKey(key);
+        if (serialized.length <= STORAGE_CHUNK_SIZE) {
+          window.localStorage.setItem(key, serialized);
+          return;
+        }
+        const totalChunks = Math.ceil(serialized.length / STORAGE_CHUNK_SIZE);
+        for (let i = 0; i < totalChunks; i++) {
+          const slice = serialized.slice(i * STORAGE_CHUNK_SIZE, (i + 1) * STORAGE_CHUNK_SIZE);
+          window.localStorage.setItem(key + "__c" + i, slice);
+        }
+        window.localStorage.setItem(key + "__meta", JSON.stringify({ chunks: totalChunks }));
       } catch (_) {
-        showToast("مساحة التخزين ممتلئة، استخدم روابط صور مباشرة");
+        clearChunkedKey(key);
+        const now = Date.now();
+        if (now - lastStorageWarnAt > 8000) {
+          lastStorageWarnAt = now;
+          showToast("تم حفظ البيانات في الذاكرة المؤقتة (يُفضّل استخدام روابط صور)");
+        }
       }
     }
 
     function guessColorHex(label) {
       const s = String(label || "").toLowerCase();
       if (s.includes("كحلي") || s.includes("navy")) return "#122647";
-      if (s.includes("أزرق") || s.includes("ازرق") || s.includes("blue")) return "#1d6fd6";
+      if (s.includes("أزرق") || s.includes("ازرق") || s.includes("blue") || s.includes("تركواز")) return "#1d6fd6";
       if (s.includes("أبيض") || s.includes("ابيض") || s.includes("white")) return "#ffffff";
       if (s.includes("أسود") || s.includes("اسود") || s.includes("black")) return "#14171c";
       if (s.includes("بيج") || s.includes("beige") || s.includes("كريمي")) return "#dfd0b8";
@@ -1861,6 +2001,16 @@
       return "#c4933f";
     }
 
+    function parseListField(val) {
+      if (Array.isArray(val)) {
+        return val.map((x) => String(x || "").trim()).filter(Boolean);
+      }
+      return String(val || "")
+        .split(/,|،|\n/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+    }
+
     function normalizeProduct(p, idx = 0) {
       const imgs = Array.isArray(p.images) && p.images.length
         ? p.images.filter(Boolean)
@@ -1869,14 +2019,14 @@
       const rawDisc = Number(p.discount) || 0;
       const disc = rawDisc > 0 && rawDisc < 1 ? Math.round(rawDisc * 100) : Math.min(95, Math.max(0, rawDisc));
       const cleanId = String(p.id || ("p_" + (Date.now() + idx)));
-      const colorsArr = Array.isArray(p.colors)
-        ? p.colors.map((c) => String(c || "").trim()).filter(Boolean)
-        : String(p.colors || "").split(/,|،/).map((c) => c.trim()).filter(Boolean);
+      const colorsArr = parseListField(p.colors);
+      const sizesArr = parseListField(p.sizes);
 
       return {
         id: cleanId,
         name: String(p.name || "منتج"),
         colors: colorsArr.length ? colorsArr : ["الموديل الأساسي"],
+        sizes: sizesArr.length ? sizesArr : ["Free Size"],
         price: orig,
         discount: disc,
         category: String(p.category || "عام"),
@@ -1917,10 +2067,17 @@
     let loggedInSupervisor = null;
     let activeCardImgIndex = {};
     let activeCardColor = {};
+    let activeCardSize = {};
 
     let activeDetailProduct = null;
     let activeDetailImgIdx = 0;
     let activeDetailColor = "";
+    let activeDetailSize = "";
+
+    let addSelectedSizes = ["Free Size"];
+    let addSelectedColors = ["كحلي", "أسود"];
+    let editSelectedSizes = ["Free Size"];
+    let editSelectedColors = ["كحلي"];
 
     let mapInstance = null;
     let mapMarker = null;
@@ -2267,6 +2424,76 @@
       }
     }
 
+    function renderSizePicker(containerId, selectedArr, onChange) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      SIZE_PRESETS.forEach((sz) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = selectedArr.includes(sz);
+        btn.className = "picker-btn" + (active ? " selected" : "");
+        btn.textContent = sz;
+        btn.addEventListener("click", () => {
+          if (selectedArr.includes(sz)) {
+            if (selectedArr.length > 1) {
+              const idx = selectedArr.indexOf(sz);
+              selectedArr.splice(idx, 1);
+            }
+          } else {
+            selectedArr.push(sz);
+          }
+          onChange();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderColorPicker(containerId, inputId, selectedArr, onChange) {
+      const wrap = document.getElementById(containerId);
+      const inp = document.getElementById(inputId);
+      if (!wrap) return;
+      const pool = Array.from(new Set([...DEFAULT_COLOR_PRESETS, ...selectedArr]));
+      wrap.innerHTML = "";
+      pool.forEach((col) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = selectedArr.includes(col);
+        btn.className = "picker-btn" + (active ? " selected" : "");
+
+        const sw = document.createElement("span");
+        sw.className = "color-swatch";
+        sw.style.background = guessColorHex(col);
+
+        const txt = document.createElement("span");
+        txt.textContent = col;
+
+        btn.appendChild(sw);
+        btn.appendChild(txt);
+        btn.addEventListener("click", () => {
+          if (selectedArr.includes(col)) {
+            if (selectedArr.length > 1) {
+              const idx = selectedArr.indexOf(col);
+              selectedArr.splice(idx, 1);
+            }
+          } else {
+            selectedArr.push(col);
+          }
+          if (inp) inp.value = selectedArr.join("، ");
+          onChange();
+        });
+        wrap.appendChild(btn);
+      });
+      if (inp) inp.value = selectedArr.join("، ");
+    }
+
+    function syncAdminPickers() {
+      renderSizePicker("addSizePicker", addSelectedSizes, syncAdminPickers);
+      renderColorPicker("addColorPicker", "addPColors", addSelectedColors, syncAdminPickers);
+      renderSizePicker("editSizePicker", editSelectedSizes, syncAdminPickers);
+      renderColorPicker("editColorPicker", "editPColors", editSelectedColors, syncAdminPickers);
+    }
+
     function showPage(pageId, updateHash = "") {
       closeDrawers();
       closeModals();
@@ -2346,6 +2573,7 @@
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
       activeDetailImgIdx = Math.min(imgs.length - 1, Math.max(0, startImgIdx));
       activeDetailColor = activeCardColor[p.id] || (p.colors && p.colors[0]) || "الموديل الأساسي";
+      activeDetailSize = activeCardSize[p.id] || (p.sizes && p.sizes[0]) || "Free Size";
       renderProductPage();
       showPage("productPage", "#product=" + encodeURIComponent(p.id));
     }
@@ -2399,15 +2627,15 @@
       });
 
       const colorsEl = document.getElementById("detailColorChips");
-      const noteEl = document.getElementById("detailSelectedColorNote");
+      const colorNoteEl = document.getElementById("detailSelectedColorNote");
       colorsEl.innerHTML = "";
       const colorList = (p.colors && p.colors.length) ? p.colors : ["الموديل الأساسي"];
       if (!activeDetailColor || !colorList.includes(activeDetailColor)) {
         activeDetailColor = colorList[0];
       }
       activeCardColor[p.id] = activeDetailColor;
-      if (noteEl) {
-        noteEl.innerHTML =
+      if (colorNoteEl) {
+        colorNoteEl.innerHTML =
           "<span class='color-swatch' style='background:" + guessColorHex(activeDetailColor) + ";'></span>" +
           "<span>اللون المختار: " + activeDetailColor + "</span>";
       }
@@ -2434,9 +2662,34 @@
         colorsEl.appendChild(chip);
       });
 
+      const sizesEl = document.getElementById("detailSizeChips");
+      const sizeNoteEl = document.getElementById("detailSelectedSizeNote");
+      sizesEl.innerHTML = "";
+      const sizeList = (p.sizes && p.sizes.length) ? p.sizes : ["Free Size"];
+      if (!activeDetailSize || !sizeList.includes(activeDetailSize)) {
+        activeDetailSize = sizeList[0];
+      }
+      activeCardSize[p.id] = activeDetailSize;
+      if (sizeNoteEl) {
+        sizeNoteEl.textContent = "المقاس المختار: " + activeDetailSize;
+      }
+      sizeList.forEach((sz) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "size-chip" + (sz === activeDetailSize ? " active" : "");
+        chip.textContent = sz;
+        chip.addEventListener("click", () => {
+          activeDetailSize = sz;
+          activeCardSize[p.id] = sz;
+          renderProductPage();
+          renderGrid();
+        });
+        sizesEl.appendChild(chip);
+      });
+
       document.getElementById("detailAddCartBtn").onclick = () => {
         activeCardImgIndex[p.id] = activeDetailImgIdx;
-        addItem(p.id, activeDetailColor);
+        addItem(p.id, activeDetailColor, activeDetailSize);
         showPage("cartPage", "#cart");
       };
 
@@ -2593,7 +2846,8 @@
           String(p.name || "").toLowerCase().includes(q) ||
           String(p.desc || "").toLowerCase().includes(q) ||
           String(p.category || "").toLowerCase().includes(q) ||
-          (p.colors || []).some((c) => c.toLowerCase().includes(q));
+          (p.colors || []).some((c) => c.toLowerCase().includes(q)) ||
+          (p.sizes || []).some((s) => s.toLowerCase().includes(q));
         return okCat && okQ;
       });
 
@@ -2701,10 +2955,17 @@
         const curIdx = Math.min(imgs.length - 1, Math.max(0, activeCardImgIndex[p.id] || 0));
         const finalPrice = getFinalPrice(p);
         const colorList = (p.colors && p.colors.length) ? p.colors : ["الموديل الأساسي"];
+        const sizeList = (p.sizes && p.sizes.length) ? p.sizes : ["Free Size"];
+
         const chosenColor = (activeCardColor[p.id] && colorList.includes(activeCardColor[p.id]))
           ? activeCardColor[p.id]
           : colorList[0];
         activeCardColor[p.id] = chosenColor;
+
+        const chosenSize = (activeCardSize[p.id] && sizeList.includes(activeCardSize[p.id]))
+          ? activeCardSize[p.id]
+          : sizeList[0];
+        activeCardSize[p.id] = chosenSize;
 
         const card = document.createElement("article");
         card.className = "prod-card";
@@ -2755,8 +3016,16 @@
           card.appendChild(strip);
         }
 
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "card-options-wrap";
+
         const colorBar = document.createElement("div");
-        colorBar.className = "card-color-bar";
+        colorBar.className = "card-opt-row";
+        const colLbl = document.createElement("span");
+        colLbl.className = "card-opt-label";
+        colLbl.textContent = "اللون:";
+        colorBar.appendChild(colLbl);
+
         colorList.forEach((col) => {
           const cBtn = document.createElement("button");
           cBtn.type = "button";
@@ -2779,7 +3048,31 @@
           });
           colorBar.appendChild(cBtn);
         });
-        card.appendChild(colorBar);
+        optsWrap.appendChild(colorBar);
+
+        const sizeBar = document.createElement("div");
+        sizeBar.className = "card-opt-row";
+        const szLbl = document.createElement("span");
+        szLbl.className = "card-opt-label";
+        szLbl.textContent = "المقاس:";
+        sizeBar.appendChild(szLbl);
+
+        sizeList.forEach((sz) => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "card-size-btn" + (sz === chosenSize ? " active" : "");
+          sBtn.textContent = sz;
+          sBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            activeCardSize[p.id] = sz;
+            renderGrid();
+            showToast("المقاس المختار: " + sz);
+          });
+          sizeBar.appendChild(sBtn);
+        });
+        optsWrap.appendChild(sizeBar);
+
+        card.appendChild(optsWrap);
 
         const body = document.createElement("div");
         body.className = "prod-body";
@@ -2816,7 +3109,7 @@
         addBtn.className = "btn-buy";
         addBtn.textContent = "شراء";
         addBtn.addEventListener("click", () => {
-          addItem(p.id, activeCardColor[p.id] || chosenColor);
+          addItem(p.id, activeCardColor[p.id] || chosenColor, activeCardSize[p.id] || chosenSize);
           showPage("cartPage", "#cart");
         });
 
@@ -2834,15 +3127,18 @@
       renderPagination(allFiltered.length);
     }
 
-    function addItem(id, colorChoice = "") {
+    function addItem(id, colorChoice = "", sizeChoice = "") {
       const p = products.find((item) => item.id === id);
       if (!p) return;
       const finalPrice = getFinalPrice(p);
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
       const imgChosen = imgs[activeCardImgIndex[p.id] || 0] || imgs[0] || LOGO_DEFAULT;
       const chosenColor = colorChoice || activeCardColor[p.id] || (p.colors && p.colors[0]) || "الموديل الأساسي";
+      const chosenSize = sizeChoice || activeCardSize[p.id] || (p.sizes && p.sizes[0]) || "Free Size";
 
-      const found = cart.find((c) => c.id === id && (c.color || "") === chosenColor);
+      const found = cart.find(
+        (c) => c.id === id && (c.color || "") === chosenColor && (c.size || "") === chosenSize
+      );
       if (found) {
         found.qty += 1;
         found.price = finalPrice;
@@ -2853,6 +3149,7 @@
           id: p.id,
           name: p.name,
           color: chosenColor,
+          size: chosenSize,
           price: finalPrice,
           discount: p.discount,
           image: imgChosen,
@@ -2861,7 +3158,7 @@
       }
       writeStore(K_CART, cart);
       refreshCart();
-      showToast("تمت إضافة " + p.name + " (" + chosenColor + ")");
+      showToast("تمت إضافة " + p.name + " (" + chosenColor + " - " + chosenSize + ")");
     }
 
     function stepQty(idx, diff) {
@@ -2898,7 +3195,8 @@
           const h4 = document.createElement("h4");
           h4.style.fontSize = "0.96rem";
           h4.style.color = "var(--navy)";
-          h4.textContent = item.name + (item.color ? " (" + item.color + ")" : "");
+          const metaParts = [item.color, item.size].filter(Boolean).join(" • ");
+          h4.textContent = item.name + (metaParts ? " (" + metaParts + ")" : "");
           const span = document.createElement("div");
           span.style.fontSize = "0.84rem";
           span.style.color = "var(--ink-muted)";
@@ -3002,9 +3300,10 @@
         if (cart.length === 0) {
           sumBox.innerHTML = "<div class='empty-box'>السلة فارغة — أضف منتجات أولاً.</div>";
         } else {
-          sumBox.innerHTML = cart.map((it) =>
-            "<div class='admin-row'><strong>" + it.name + " (" + (it.color || "أساسي") + ") × " + it.qty + "</strong><span>" + (it.price * it.qty).toLocaleString("ar-EG") + " " + currencyLabel + "</span></div>"
-          ).join("");
+          sumBox.innerHTML = cart.map((it) => {
+            const meta = [it.color, it.size].filter(Boolean).join(" • ");
+            return "<div class='admin-row'><strong>" + it.name + (meta ? " (" + meta + ")" : "") + " × " + it.qty + "</strong><span>" + (it.price * it.qty).toLocaleString("ar-EG") + " " + currencyLabel + "</span></div>";
+          }).join("");
         }
       }
       document.getElementById("custNameInput").value = customerInfo.name || "";
@@ -3116,8 +3415,9 @@
         : "غير محدد على الخريطة";
 
       const itemsLines = (ord.items || []).map((it, idx) => {
+        const meta = [it.color, it.size].filter(Boolean).join(" - ");
         return (
-          (idx + 1) + ". *" + it.name + "* (" + (it.color || "أساسي") + ") — الكمية: " + it.qty + " × " + it.price + " " + currencyLabel
+          (idx + 1) + ". *" + it.name + "* (" + (meta || "أساسي") + ") — الكمية: " + it.qty + " × " + it.price + " " + currencyLabel
         );
       }).join("\n");
 
@@ -3203,7 +3503,10 @@
 
         const cust = o.customer || {};
         const itemsText = (o.items || [])
-          .map((it) => it.name + " [" + (it.color || "أساسي") + "] (×" + it.qty + ")")
+          .map((it) => {
+            const meta = [it.color, it.size].filter(Boolean).join(" - ");
+            return it.name + " [" + (meta || "أساسي") + "] (×" + it.qty + ")";
+          })
           .join(" | ");
 
         const topLine = document.createElement("div");
@@ -3336,7 +3639,10 @@
             const list = document.createElement("div");
             list.style.fontSize = "0.82rem";
             list.style.color = "var(--ink-muted)";
-            list.textContent = o.items.map((it) => it.name + (it.color ? " (" + it.color + ")" : "") + " (×" + it.qty + ")").join("، ");
+            list.textContent = o.items.map((it) => {
+              const meta = [it.color, it.size].filter(Boolean).join(" - ");
+              return it.name + (meta ? " (" + meta + ")" : "") + " (×" + it.qty + ")";
+            }).join("، ");
 
             const tot = document.createElement("div");
             tot.style.marginTop = "4px";
@@ -3497,6 +3803,7 @@
       renderAdminOrdersList();
       renderAdminCategoriesList();
       renderCategorySelects();
+      syncAdminPickers();
       renderAdminList();
       renderSupervisorsList();
       const tokenInput = document.getElementById("ghTokenInput");
@@ -3519,7 +3826,7 @@
       setTimeout(() => document.getElementById("loginIdInput").focus(), 60);
     }
 
-    function fileToCompressedData(file, maxSide = 680, quality = 0.68) {
+    function fileToCompressedData(file, maxSide = 560, quality = 0.62) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -3559,7 +3866,7 @@
       const urlVal = document.getElementById("logoUrlInput").value.trim();
       const fInput = document.getElementById("logoFileInput");
       let chosen = urlVal;
-      if (fInput.files && fInput.files[0]) chosen = await fileToCompressedData(fInput.files[0], 640, 0.78);
+      if (fInput.files && fInput.files[0]) chosen = await fileToCompressedData(fInput.files[0], 540, 0.72);
       writeStore(K_LOGO, chosen);
       saveLocalBackupSnapshot();
       applyLogo();
@@ -3576,10 +3883,9 @@
     async function handleAddProduct(e) {
       e.preventDefault();
       const name = document.getElementById("addPName").value.trim();
-      const colorsRaw = String(document.getElementById("addPColors").value || "").trim();
-      const colors = colorsRaw
-        ? colorsRaw.split(/,|،/).map((c) => c.trim()).filter(Boolean)
-        : ["الموديل الأساسي"];
+      const manualColors = parseListField(document.getElementById("addPColors").value);
+      const colors = manualColors.length ? manualColors : [...addSelectedColors];
+      const sizes = addSelectedSizes.length ? [...addSelectedSizes] : ["Free Size"];
       const price = Number(document.getElementById("addPPrice").value);
       const discount = Math.min(95, Math.max(0, Number(document.getElementById("addPDiscount").value) || 0));
       const category = document.getElementById("addPCat").value.trim();
@@ -3594,7 +3900,7 @@
       let uploadedDataUrls = [];
       if (fInput.files && fInput.files.length > 0) {
         uploadedDataUrls = await Promise.all(
-          Array.from(fInput.files).map((f) => fileToCompressedData(f, 680, 0.68))
+          Array.from(fInput.files).map((f) => fileToCompressedData(f, 560, 0.62))
         );
       }
 
@@ -3602,7 +3908,8 @@
       products.unshift(normalizeProduct({
         id: "p_" + Date.now(),
         name,
-        colors,
+        colors: colors.length ? colors : ["الموديل الأساسي"],
+        sizes,
         price,
         discount,
         category,
@@ -3614,6 +3921,9 @@
       saveCatalogLocal();
       document.getElementById("addProdForm").reset();
       document.getElementById("addPDiscount").value = "0";
+      addSelectedSizes = ["Free Size"];
+      addSelectedColors = ["كحلي", "أسود"];
+      syncAdminPickers();
       renderCats();
       renderGrid();
       renderCategorySelects();
@@ -3631,7 +3941,9 @@
       document.getElementById("editFormHeading").textContent = "تعديل: " + p.name;
       document.getElementById("editId").value = p.id;
       document.getElementById("editPName").value = p.name;
-      document.getElementById("editPColors").value = (p.colors || []).join("، ");
+      editSelectedColors = (p.colors && p.colors.length) ? [...p.colors] : ["الموديل الأساسي"];
+      editSelectedSizes = (p.sizes && p.sizes.length) ? [...p.sizes] : ["Free Size"];
+      syncAdminPickers();
       document.getElementById("editPPrice").value = p.price;
       document.getElementById("editPDiscount").value = p.discount || 0;
       document.getElementById("editPCat").value = p.category;
@@ -3648,10 +3960,9 @@
       if (idx === -1) return;
 
       const name = document.getElementById("editPName").value.trim();
-      const colorsRaw = String(document.getElementById("editPColors").value || "").trim();
-      const colors = colorsRaw
-        ? colorsRaw.split(/,|،/).map((c) => c.trim()).filter(Boolean)
-        : ["الموديل الأساسي"];
+      const manualColors = parseListField(document.getElementById("editPColors").value);
+      const colors = manualColors.length ? manualColors : [...editSelectedColors];
+      const sizes = editSelectedSizes.length ? [...editSelectedSizes] : ["Free Size"];
       const price = Number(document.getElementById("editPPrice").value);
       const discount = Math.min(95, Math.max(0, Number(document.getElementById("editPDiscount").value) || 0));
       const category = document.getElementById("editPCat").value.trim();
@@ -3666,7 +3977,7 @@
       let uploadedDataUrls = [];
       if (fInput.files && fInput.files.length > 0) {
         uploadedDataUrls = await Promise.all(
-          Array.from(fInput.files).map((f) => fileToCompressedData(f, 680, 0.68))
+          Array.from(fInput.files).map((f) => fileToCompressedData(f, 560, 0.62))
         );
       }
 
@@ -3678,7 +3989,8 @@
       products[idx] = normalizeProduct({
         ...products[idx],
         name,
-        colors,
+        colors: colors.length ? colors : ["الموديل الأساسي"],
+        sizes,
         price,
         discount,
         category,
@@ -3723,7 +4035,8 @@
         sub.style.fontSize = "0.76rem";
         sub.style.color = "var(--ink-muted)";
         const discInfo = p.discount > 0 ? (" • خصم " + p.discount + "% (" + getFinalPrice(p) + " " + currencyLabel + ")") : "";
-        sub.textContent = p.price + " " + currencyLabel + " • " + p.category + discInfo;
+        const szInfo = " • مقاسات: " + (p.sizes || ["Free Size"]).join(", ");
+        sub.textContent = p.price + " " + currencyLabel + " • " + p.category + discInfo + szInfo;
         meta.appendChild(strong);
         meta.appendChild(sub);
 
@@ -3796,10 +4109,50 @@
 
       document.getElementById("saveLogoBtn").addEventListener("click", updateLogo);
       document.getElementById("addCatBtn").addEventListener("click", addNewCategoryFromAdmin);
+
+      document.getElementById("addColorBtn").addEventListener("click", () => {
+        const inp = document.getElementById("addCustomColorInput");
+        const val = String((inp && inp.value) || "").trim();
+        if (!val) return;
+        if (!addSelectedColors.includes(val)) addSelectedColors.push(val);
+        inp.value = "";
+        syncAdminPickers();
+        showToast("تم إضافة زرار اللون: " + val);
+      });
+
+      document.getElementById("editColorBtn").addEventListener("click", () => {
+        const inp = document.getElementById("editCustomColorInput");
+        const val = String((inp && inp.value) || "").trim();
+        if (!val) return;
+        if (!editSelectedColors.includes(val)) editSelectedColors.push(val);
+        inp.value = "";
+        syncAdminPickers();
+        showToast("تم إضافة زرار اللون: " + val);
+      });
+
+      document.getElementById("addPColors").addEventListener("change", (e) => {
+        const parsed = parseListField(e.target.value);
+        if (parsed.length) {
+          addSelectedColors = parsed;
+          syncAdminPickers();
+        }
+      });
+
+      document.getElementById("editPColors").addEventListener("change", (e) => {
+        const parsed = parseListField(e.target.value);
+        if (parsed.length) {
+          editSelectedColors = parsed;
+          syncAdminPickers();
+        }
+      });
+
       document.getElementById("addProdForm").addEventListener("submit", handleAddProduct);
       document.getElementById("resetAddFormBtn").addEventListener("click", () => {
         document.getElementById("addProdForm").reset();
         document.getElementById("addPDiscount").value = "0";
+        addSelectedSizes = ["Free Size"];
+        addSelectedColors = ["كحلي", "أسود"];
+        syncAdminPickers();
       });
 
       document.getElementById("editProdForm").addEventListener("submit", handleSaveEditedProduct);
@@ -4040,6 +4393,7 @@
 
     applyLogo();
     updateAuthButtons();
+    syncAdminPickers();
     bindUiEvents();
     renderCats();
     renderGrid();
