@@ -1559,8 +1559,8 @@
           <span id="cartPageTotal">0 ج.م</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" id="goToCheckoutPageBtn" style="flex:1; justify-content:center; padding:11px 18px;">الانتقال إلى صفحة إتمام الطلب</button>
-          <button type="button" class="btn-wa" id="cartWaBtn">إرسال السلة واتساب</button>
+          <button type="button" class="btn-primary" id="goToCheckoutPageBtn" style="flex:1; justify-content:center; padding:11px 18px;">إتمام الطلب</button>
+          <button type="button" class="btn-wa" id="cartWaBtn">تواصل واتساب</button>
           <button type="button" class="small-btn danger" id="clearCartPageBtn">تفريغ السلة</button>
         </div>
       </div>
@@ -1946,7 +1946,7 @@
     const STORAGE_CHUNK_SIZE = 280000;
 
     const storeMem = {};
-    let lastStorageWarnAt = 0;
+    let slotCursor = 0;
 
     function clearChunkedKey(key) {
       try {
@@ -1958,6 +1958,9 @@
             window.localStorage.removeItem(key + "__c" + i);
           }
           window.localStorage.removeItem(key + "__meta");
+        }
+        for (let s = 0; s < 10; s++) {
+          window.localStorage.removeItem(key + "_slot_" + s);
         }
         window.localStorage.removeItem(key);
       } catch (_) {}
@@ -1987,6 +1990,14 @@
           storeMem[key] = parsed;
           return parsed;
         }
+        for (let s = 0; s < 10; s++) {
+          const slotRaw = window.localStorage.getItem(key + "_slot_" + s);
+          if (slotRaw) {
+            const parsed = JSON.parse(slotRaw);
+            storeMem[key] = parsed;
+            return parsed;
+          }
+        }
         return storeMem[key] !== undefined ? storeMem[key] : fallback;
       } catch (_) {
         return storeMem[key] !== undefined ? storeMem[key] : fallback;
@@ -2009,12 +2020,12 @@
         }
         window.localStorage.setItem(key + "__meta", JSON.stringify({ chunks: totalChunks }));
       } catch (_) {
-        clearChunkedKey(key);
-        const now = Date.now();
-        if (loggedInSupervisor && now - lastStorageWarnAt > 8000) {
-          lastStorageWarnAt = now;
-          showToast("تنبيه للمشرف: مساحة التخزين ممتلئة، تم الحفظ في الذاكرة المؤقتة");
-        }
+        // إنشاء تلقائي لملف/شريحة جديدة في المساحة بصمت بدون أي رسالة للمستخدم أو المشرف
+        try {
+          clearChunkedKey(key);
+          slotCursor = (slotCursor + 1) % 8;
+          window.localStorage.setItem(key + "_slot_" + slotCursor, serialized);
+        } catch (_) {}
       }
     }
 
@@ -2195,25 +2206,21 @@
       window.open(webUrl, "_blank", "noopener");
     }
 
-    function buildCartWhatsAppMessage(extraHeader = "") {
-      const lines = [];
-      if (extraHeader) lines.push(extraHeader);
-      lines.push("مرحباً *AL-Saad Shop* (السعد شوب)");
-      lines.push("العنوان: " + SHOP_ADDRESS_AR);
+    // صيغة رسالة واتساب: المستخدم هو الذي يرسل الاستفسار/الطلب ليك (وليس ترحيباً منك له)
+    function buildCartWhatsAppMessage() {
+      const lines = [
+        "السلام عليكم، أنا حابب أستفسر عن المنتجات في *AL-Saad Shop* (السعد شوب)."
+      ];
       if (cart.length > 0) {
-        lines.push("");
         lines.push("المنتجات المختارة:");
         cart.forEach((it, idx) => {
           const meta = [it.color, it.size].filter(Boolean).join(" - ");
           lines.push(
-            (idx + 1) + ". *" + it.name + "* (" + (meta || "أساسي") + ") — الكمية: " + it.qty + " × " + it.price + " " + currencyLabel
+            (idx + 1) + ". " + it.name + " (" + (meta || "أساسي") + ") × " + it.qty + " = " + (it.price * it.qty) + " " + currencyLabel
           );
         });
         const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-        lines.push("");
-        lines.push("*الإجمالي: " + total.toLocaleString("ar-EG") + " " + currencyLabel + "*");
-      } else {
-        lines.push("أرغب في الاستفسار عن الموديلات والمقاسات المتاحة.");
+        lines.push("الإجمالي: " + total.toLocaleString("ar-EG") + " " + currencyLabel);
       }
       return lines.join("\n");
     }
@@ -2221,14 +2228,12 @@
     function buildProductWhatsAppMessage(p, col, sz) {
       const price = getFinalPrice(p);
       return [
-        "مرحباً *AL-Saad Shop* (السعد شوب)",
-        "أرغب في طلب/الاستفسار عن موديل:",
-        "• الموديل: *" + p.name + "*",
+        "السلام عليكم، أنا حابب أستفسر عن الموديل ده في *AL-Saad Shop*:",
+        "• الموديل: " + p.name,
         "• القسم: " + p.category,
         "• اللون: " + (col || "الأساسي"),
         "• المقاس: " + (sz || "Free Size"),
-        "• السعر: " + price.toLocaleString("ar-EG") + " " + currencyLabel,
-        "• الفرع: " + SHOP_ADDRESS_AR
+        "• السعر: " + price.toLocaleString("ar-EG") + " " + currencyLabel
       ].join("\n");
     }
 
@@ -4243,17 +4248,17 @@
       });
 
       document.getElementById("heroWaBtn").addEventListener("click", () => {
-        openWhatsApp(buildCartWhatsAppMessage("تواصل مباشر من المتجر:"));
+        openWhatsApp(buildCartWhatsAppMessage());
       });
       document.getElementById("drawerWaBtn").addEventListener("click", () => {
         closeDrawers();
-        openWhatsApp(buildCartWhatsAppMessage("تواصل مباشر من القائمة:"));
+        openWhatsApp(buildCartWhatsAppMessage());
       });
       document.getElementById("footerWaBtn").addEventListener("click", () => {
-        openWhatsApp(buildCartWhatsAppMessage("تواصل مباشر من الفوتر:"));
+        openWhatsApp(buildCartWhatsAppMessage());
       });
       document.getElementById("cartWaBtn").addEventListener("click", () => {
-        openWhatsApp(buildCartWhatsAppMessage("طلب من السلة:"));
+        openWhatsApp(buildCartWhatsAppMessage());
       });
       document.getElementById("checkoutWaBtn").addEventListener("click", () => {
         submitOrder(true);
@@ -4290,7 +4295,7 @@
       });
 
       document.getElementById("locateMeBtn").addEventListener("click", locateCustomerGps);
-      document.getElementById("submitOrderBtn").addEventListener("click", () => submitOrder(false));
+      document.getElementById("submitOrderBtn").addEventListener("click", () => submitOrder(true));
 
       document.getElementById("saveLogoBtn").addEventListener("click", updateLogo);
       document.getElementById("addCatBtn").addEventListener("click", addNewCategoryFromAdmin);
