@@ -1909,6 +1909,7 @@
     const K_GH_TOKEN = "elsaad_gh_token_v1";
     const K_CUSTOMER = "elsaad_customer_v1";
     const K_BACKUP_LOCAL = "elsaad_backup_snapshot_v1";
+    const K_SESSION = "elsaad_sup_session_v1";
     const STORAGE_CHUNK_SIZE = 280000;
 
     const storeMem = {};
@@ -2031,7 +2032,9 @@
         discount: disc,
         category: String(p.category || "عام"),
         desc: String(p.desc || p.description || ""),
-        images: imgs.length ? imgs : [LOGO_DEFAULT]
+        images: imgs.length ? imgs : [LOGO_DEFAULT],
+        pendingSync: Boolean(p.pendingSync),
+        createdAt: Number(p.createdAt) || Date.now()
       };
     }
 
@@ -2064,7 +2067,7 @@
     let currentCat = "الكل";
     let currentSort = "default";
     let searchTerm = "";
-    let loggedInSupervisor = null;
+    let loggedInSupervisor = readStore(K_SESSION, null);
     let activeCardImgIndex = {};
     let activeCardColor = {};
     let activeCardSize = {};
@@ -2151,6 +2154,8 @@
 
     function performLogout() {
       loggedInSupervisor = null;
+      clearChunkedKey(K_SESSION);
+      delete storeMem[K_SESSION];
       updateAuthButtons();
       closeDrawers();
       closeModals();
@@ -2378,11 +2383,17 @@
       };
 
       try {
+        const cleanProducts = products.map((p) => {
+          const copy = { ...p };
+          delete copy.pendingSync;
+          return copy;
+        });
+
         const payloadObj = {
           updatedAt: localUpdatedAt || Date.now(),
           currency: currencyLabel,
           categories: getAllCategories(),
-          products: products
+          products: cleanProducts
         };
 
         await upsertGitHubFile(
@@ -2399,13 +2410,15 @@
           headers
         );
 
+        products = products.map((p) => ({ ...p, pendingSync: false }));
+        saveCatalogLocal();
         setSyncStatus("تم الحفظ في products.json و backup_snapshot.json");
         showToast("تم الحفظ في المستودع والنسخة الاحتياطية");
         return true;
       } catch (err) {
         const msg = err && err.message ? err.message : "خطأ";
         setSyncStatus("تعذر الحفظ: " + msg, true);
-        showToast("تعذر الحفظ التلقائي في GitHub");
+        showToast("اتحفظ محلياً (تعذر الرفع لـ GitHub)");
         return false;
       }
     }
@@ -3810,7 +3823,11 @@
       if (tokenInput) tokenInput.value = ghToken || "";
       setSyncStatus(ghToken ? "التوكن محفوظ" : "لم يُحفظ توكن بعد");
       showPage("supervisorPage", "#admin");
-      await syncOrdersWithGitHub(true);
+      if (ghToken) {
+        await syncOrdersWithGitHub(true);
+      } else {
+        setOrdersSyncStatus("محلي + نسخة احتياطية (لم يتم تسجيل خروجك)");
+      }
     }
 
     function openLoginModal() {
@@ -3888,7 +3905,7 @@
       const sizes = addSelectedSizes.length ? [...addSelectedSizes] : ["Free Size"];
       const price = Number(document.getElementById("addPPrice").value);
       const discount = Math.min(95, Math.max(0, Number(document.getElementById("addPDiscount").value) || 0));
-      const category = document.getElementById("addPCat").value.trim();
+      const category = document.getElementById("addPCat").value.trim() || "عام";
       const desc = document.getElementById("addPDesc").value.trim();
 
       if (category && !customCategories.includes(category)) {
@@ -3905,7 +3922,7 @@
       }
 
       const finalImages = [...typedUrls, ...uploadedDataUrls];
-      products.unshift(normalizeProduct({
+      const newProd = normalizeProduct({
         id: "p_" + Date.now(),
         name,
         colors: colors.length ? colors : ["الموديل الأساسي"],
@@ -3914,8 +3931,19 @@
         discount,
         category,
         desc,
-        images: finalImages.length ? finalImages : [LOGO_DEFAULT]
-      }));
+        images: finalImages.length ? finalImages : [LOGO_DEFAULT],
+        pendingSync: true,
+        createdAt: Date.now()
+      });
+
+      products.unshift(newProd);
+      currentCat = "الكل";
+      searchTerm = "";
+      currentPage = 1;
+      const searchInp = document.getElementById("searchInput");
+      if (searchInp) searchInp.value = "";
+      const clrBtn = document.getElementById("clearSearchBtn");
+      if (clrBtn) clrBtn.classList.remove("visible");
 
       isInitialCatalogLoading = false;
       saveCatalogLocal();
@@ -3929,8 +3957,8 @@
       renderCategorySelects();
       renderAdminCategoriesList();
       renderAdminList();
-      showToast("تمت إضافة المنتج");
-      await syncProductsToGitHub(false);
+      showToast("تم حفظ الموديل: " + name);
+      await syncProductsToGitHub(true);
     }
 
     function startEditProduct(id) {
@@ -3965,7 +3993,7 @@
       const sizes = editSelectedSizes.length ? [...editSelectedSizes] : ["Free Size"];
       const price = Number(document.getElementById("editPPrice").value);
       const discount = Math.min(95, Math.max(0, Number(document.getElementById("editPDiscount").value) || 0));
-      const category = document.getElementById("editPCat").value.trim();
+      const category = document.getElementById("editPCat").value.trim() || "عام";
       const desc = document.getElementById("editPDesc").value.trim();
 
       if (category && !customCategories.includes(category)) {
@@ -3995,7 +4023,8 @@
         discount,
         category,
         desc,
-        images: combinedImages.length > 0 ? combinedImages : existingImgs
+        images: combinedImages.length > 0 ? combinedImages : existingImgs,
+        pendingSync: true
       });
 
       saveCatalogLocal();
@@ -4004,7 +4033,7 @@
       renderGrid();
       renderAdminList();
       showToast("تم حفظ التعديلات");
-      await syncProductsToGitHub(false);
+      await syncProductsToGitHub(true);
     }
 
     async function removeProd(id) {
@@ -4014,7 +4043,7 @@
       renderGrid();
       renderAdminList();
       showToast("تم حذف المنتج");
-      await syncProductsToGitHub(false);
+      await syncProductsToGitHub(true);
     }
 
     function renderAdminList() {
@@ -4030,7 +4059,7 @@
 
         const meta = document.createElement("div");
         const strong = document.createElement("strong");
-        strong.textContent = p.name;
+        strong.textContent = p.name + (p.pendingSync ? " (محلي)" : "");
         const sub = document.createElement("div");
         sub.style.fontSize = "0.76rem";
         sub.style.color = "var(--ink-muted)";
@@ -4090,7 +4119,7 @@
       document.getElementById("refreshOrdersCloudBtn").addEventListener("click", () => syncOrdersWithGitHub(true));
       document.getElementById("forcePullCatalogBtn").addEventListener("click", async () => {
         await loadExternalJsonIfAvailable(true);
-        showToast("تم سحب البيانات من المستودع / النسخة الاحتياطية");
+        showToast("تم سحب ودمج البيانات من المستودع / الاحتياطي");
       });
       document.getElementById("exportBackupJsonBtn").addEventListener("click", downloadBackupJson);
       document.getElementById("backdrop").addEventListener("click", closeDrawers);
@@ -4196,6 +4225,7 @@
 
         if (idVal === MAIN_SUP_ID && passVal === MAIN_SUP_PASS) {
           loggedInSupervisor = { name: "المشرف الأساسي", role: "main" };
+          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -4206,6 +4236,7 @@
         );
         if (matchedSup) {
           loggedInSupervisor = { name: matchedSup.name, role: "sub" };
+          writeStore(K_SESSION, loggedInSupervisor);
           showToast("تم تسجيل الدخول");
           openSupervisorPage();
           return;
@@ -4304,6 +4335,22 @@
       });
     }
 
+    function mergeCatalogProducts(remoteList, localList) {
+      const map = new Map();
+      remoteList.forEach((p) => {
+        map.set(p.id, { ...p, pendingSync: false });
+      });
+      localList.forEach((p) => {
+        const existing = map.get(p.id);
+        if (!existing) {
+          map.set(p.id, p);
+        } else if (p.pendingSync) {
+          map.set(p.id, p);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
     function applyCatalogPayload(data, force = false) {
       if (!data || typeof data !== "object") return false;
       const remoteProducts = Array.isArray(data.products)
@@ -4311,23 +4358,26 @@
         : [];
       const remoteUpdatedAt = Number(data.updatedAt) || 0;
 
+      const hasPendingLocal = products.some((p) => p.pendingSync);
       const shouldApply = force
         ? true
-        : (remoteProducts.length > 0 && (remoteUpdatedAt >= localUpdatedAt || products.length === 0));
+        : (remoteProducts.length > 0 && (products.length === 0 || (!hasPendingLocal && remoteUpdatedAt >= localUpdatedAt)));
 
-      if (!shouldApply) return false;
+      if (!shouldApply && !hasPendingLocal) return false;
 
       if (data.currency) {
         currencyLabel = String(data.currency).trim() || currencyLabel;
       }
       if (Array.isArray(data.categories)) {
-        customCategories = data.categories.map((c) => String(c || "").trim()).filter(Boolean);
+        const catSet = new Set([...customCategories, ...data.categories.map((c) => String(c || "").trim()).filter(Boolean)]);
+        customCategories = Array.from(catSet);
       }
       if (Array.isArray(data.orders) && data.orders.length > 0) {
         mergeOrdersList(data.orders);
       }
-      products = remoteProducts;
-      localUpdatedAt = remoteUpdatedAt || Date.now();
+
+      products = mergeCatalogProducts(remoteProducts, products);
+      localUpdatedAt = Math.max(localUpdatedAt, remoteUpdatedAt, Date.now());
       writeStore(K_PRODS, products);
       writeStore(K_CATS, customCategories);
       writeStore(K_UPDATED_AT, localUpdatedAt);
@@ -4388,6 +4438,8 @@
         showPage("cartPage", "#cart");
       } else if (h === "#checkout") {
         showPage("checkoutPage", "#checkout");
+      } else if (h === "#admin" && loggedInSupervisor) {
+        openSupervisorPage();
       }
     }
 
