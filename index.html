@@ -53,7 +53,6 @@
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
-      touch-action: manipulation;
       font-family: 'Cairo', sans-serif;
       font-size: 14.5px;
       background-color: var(--bg-page);
@@ -561,6 +560,40 @@
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    .card-color-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 7px 9px 0;
+    }
+
+    .card-color-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .card-color-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+
+    .card-color-btn .color-swatch {
+      width: 9px;
+      height: 9px;
     }
 
     .prod-body {
@@ -1792,15 +1825,6 @@
     const K_CUSTOMER = "elsaad_customer_v1";
     const K_BACKUP_LOCAL = "elsaad_backup_snapshot_v1";
 
-    document.addEventListener("wheel", (e) => {
-      if (e.ctrlKey) e.preventDefault();
-    }, { passive: false });
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
-        e.preventDefault();
-      }
-    });
-
     const storeMem = {};
     function readStore(key, fallback) {
       try {
@@ -1892,6 +1916,7 @@
     let searchTerm = "";
     let loggedInSupervisor = null;
     let activeCardImgIndex = {};
+    let activeCardColor = {};
 
     let activeDetailProduct = null;
     let activeDetailImgIdx = 0;
@@ -2320,7 +2345,7 @@
       activeDetailProduct = p;
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
       activeDetailImgIdx = Math.min(imgs.length - 1, Math.max(0, startImgIdx));
-      activeDetailColor = (p.colors && p.colors[0]) || "الموديل الأساسي";
+      activeDetailColor = activeCardColor[p.id] || (p.colors && p.colors[0]) || "الموديل الأساسي";
       renderProductPage();
       showPage("productPage", "#product=" + encodeURIComponent(p.id));
     }
@@ -2380,6 +2405,7 @@
       if (!activeDetailColor || !colorList.includes(activeDetailColor)) {
         activeDetailColor = colorList[0];
       }
+      activeCardColor[p.id] = activeDetailColor;
       if (noteEl) {
         noteEl.innerHTML =
           "<span class='color-swatch' style='background:" + guessColorHex(activeDetailColor) + ";'></span>" +
@@ -2401,7 +2427,9 @@
         chip.appendChild(text);
         chip.addEventListener("click", () => {
           activeDetailColor = col;
+          activeCardColor[p.id] = col;
           renderProductPage();
+          renderGrid();
         });
         colorsEl.appendChild(chip);
       });
@@ -2672,6 +2700,11 @@
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
         const curIdx = Math.min(imgs.length - 1, Math.max(0, activeCardImgIndex[p.id] || 0));
         const finalPrice = getFinalPrice(p);
+        const colorList = (p.colors && p.colors.length) ? p.colors : ["الموديل الأساسي"];
+        const chosenColor = (activeCardColor[p.id] && colorList.includes(activeCardColor[p.id]))
+          ? activeCardColor[p.id]
+          : colorList[0];
+        activeCardColor[p.id] = chosenColor;
 
         const card = document.createElement("article");
         card.className = "prod-card";
@@ -2722,6 +2755,32 @@
           card.appendChild(strip);
         }
 
+        const colorBar = document.createElement("div");
+        colorBar.className = "card-color-bar";
+        colorList.forEach((col) => {
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "card-color-btn" + (col === chosenColor ? " active" : "");
+
+          const sw = document.createElement("span");
+          sw.className = "color-swatch";
+          sw.style.background = guessColorHex(col);
+
+          const lbl = document.createElement("span");
+          lbl.textContent = col;
+
+          cBtn.appendChild(sw);
+          cBtn.appendChild(lbl);
+          cBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            activeCardColor[p.id] = col;
+            renderGrid();
+            showToast("اللون المختار: " + col);
+          });
+          colorBar.appendChild(cBtn);
+        });
+        card.appendChild(colorBar);
+
         const body = document.createElement("div");
         body.className = "prod-body";
 
@@ -2757,7 +2816,7 @@
         addBtn.className = "btn-buy";
         addBtn.textContent = "شراء";
         addBtn.addEventListener("click", () => {
-          addItem(p.id, (p.colors && p.colors[0]) || "الموديل الأساسي");
+          addItem(p.id, activeCardColor[p.id] || chosenColor);
           showPage("cartPage", "#cart");
         });
 
@@ -2781,7 +2840,7 @@
       const finalPrice = getFinalPrice(p);
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : [LOGO_DEFAULT];
       const imgChosen = imgs[activeCardImgIndex[p.id] || 0] || imgs[0] || LOGO_DEFAULT;
-      const chosenColor = colorChoice || (p.colors && p.colors[0]) || "الموديل الأساسي";
+      const chosenColor = colorChoice || activeCardColor[p.id] || (p.colors && p.colors[0]) || "الموديل الأساسي";
 
       const found = cart.find((c) => c.id === id && (c.color || "") === chosenColor);
       if (found) {
