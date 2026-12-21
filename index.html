@@ -1391,12 +1391,6 @@
       color: var(--gold-bright);
     }
 
-    .footer-address {
-      margin-top: 5px;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-    }
-
     .footer-links {
       margin-top: 8px;
       display: flex;
@@ -1804,7 +1798,7 @@
       </div>
 
       <div class="input-group" style="background:#f8fafc; padding:11px; border:1px solid var(--border); border-radius:9px;">
-        <label>مزامنة GitHub + التخزين المقسّم (products.json, orders.json, backup_snapshot.json)</label>
+        <label>مزامنة GitHub + التخزين المقسّم الكبير (IndexedDB + products.json, orders.json, backup_snapshot.json)</label>
         <input type="password" id="ghTokenInput" placeholder="github_pat_... أو ghp_..." style="margin-bottom:6px;" />
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="small-btn" id="saveGhTokenBtn">حفظ التوكن</button>
@@ -1842,7 +1836,6 @@
 
   <footer>
     <strong>AL-Saad Shop</strong> — السعد شوب
-    <div class="footer-address">عنوان المحل: 77 شارع جوهر القائد، بجوار مطعم العهد الجديد، القاهرة</div>
     <div class="footer-links">
       <button type="button" class="footer-link-btn" id="footerWaBtn">تواصل واتساب</button>
       <button type="button" class="footer-link-btn" data-info="terms">الشروط والأحكام</button>
@@ -1913,7 +1906,6 @@
   <script>
     const PAGE_SIZE = 20;
     let currencyLabel = "ج.م";
-    const SHOP_ADDRESS_AR = "77 شارع جوهر القائد، بجوار مطعم العهد الجديد، القاهرة";
     const DEFAULT_WA_PHONE = "01147241632";
     const GH_OWNER = "uouo0112573-ship-it";
     const GH_REPO = "AL-saad.shop";
@@ -1950,6 +1942,63 @@
     const K_SESSION = "elsaad_sup_session_v1";
     const K_WA_PHONE = "elsaad_wa_phone_v1";
     const STORAGE_CHUNK_SIZE = 280000;
+
+    const IDB_NAME = "ALSaadShopStorageDB_v1";
+    const IDB_STORE = "kv_store";
+    let idbInstance = null;
+
+    function openStorageDB() {
+      return new Promise((resolve) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => {
+            idbInstance = req.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function writeIDB(key, val) {
+      const db = await openStorageDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function readIDB(key) {
+      const db = await openStorageDB();
+      if (!db) return undefined;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(undefined);
+        } catch (_) {
+          resolve(undefined);
+        }
+      });
+    }
 
     const storeMem = {};
     let slotCursor = 0;
@@ -2012,6 +2061,7 @@
 
     function writeStore(key, val) {
       storeMem[key] = val;
+      writeIDB(key, val);
       const serialized = JSON.stringify(val);
       try {
         clearChunkedKey(key);
@@ -2140,7 +2190,6 @@
         savedAt: new Date().toISOString(),
         updatedAt: localUpdatedAt || Date.now(),
         currency: currencyLabel,
-        address: SHOP_ADDRESS_AR,
         whatsappPhone: waPhone,
         categories: getAllCategories(),
         products,
@@ -2213,18 +2262,25 @@
 
     function buildCartWhatsAppMessage() {
       const lines = [
-        "السلام عليكم، أنا حابب أستفسر عن المنتجات في *AL-Saad Shop* (السعد شوب)."
+        "✨ أهلاً *AL-Saad Shop* (السعد شوب) ✨",
+        "حابب أستفسر وأطلب التشكيلة دي:"
       ];
       if (cart.length > 0) {
-        lines.push("المنتجات المختارة:");
+        lines.push("━━━━━━━━━━━━━━━━━━━━");
         cart.forEach((it, idx) => {
-          const meta = [it.color, it.size].filter(Boolean).join(" - ");
+          const meta = [it.color, it.size].filter(Boolean).join(" • ");
           lines.push(
-            (idx + 1) + ". " + it.name + " (" + (meta || "أساسي") + ") × " + it.qty + " = " + (it.price * it.qty) + " " + currencyLabel
+            (idx + 1) + ". *" + it.name + "*" +
+            (meta ? "\n   الاختيارات: " + meta : "") +
+            "\n   الكمية: " + it.qty + " × " + it.price.toLocaleString("ar-EG") + " " + currencyLabel +
+            " = *" + (it.price * it.qty).toLocaleString("ar-EG") + " " + currencyLabel + "*"
           );
         });
         const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-        lines.push("الإجمالي: " + total.toLocaleString("ar-EG") + " " + currencyLabel);
+        lines.push("━━━━━━━━━━━━━━━━━━━━");
+        lines.push("💰 *الإجمالي الكلي: " + total.toLocaleString("ar-EG") + " " + currencyLabel + "*");
+      } else {
+        lines.push("ممكن تفاصيل المتاح حالياً والأسعار؟");
       }
       return lines.join("\n");
     }
@@ -2232,12 +2288,15 @@
     function buildProductWhatsAppMessage(p, col, sz) {
       const price = getFinalPrice(p);
       return [
-        "السلام عليكم، أنا حابب أستفسر عن الموديل ده في *AL-Saad Shop*:",
-        "• الموديل: " + p.name,
-        "• القسم: " + p.category,
-        "• اللون: " + (col || "الأساسي"),
-        "• المقاس: " + (sz || "Free Size"),
-        "• السعر: " + price.toLocaleString("ar-EG") + " " + currencyLabel
+        "✨ *AL-Saad Shop* — استفسار عن موديل ✨",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "🛍️ الموديل: *" + p.name + "*",
+        "📂 القسم: " + p.category,
+        "🎨 اللون: " + (col || "الأساسي"),
+        "📏 المقاس: " + (sz || "Free Size"),
+        "💰 السعر: *" + price.toLocaleString("ar-EG") + " " + currencyLabel + "*",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "هل الموديل متاح للتوصيل الآن؟"
       ].join("\n");
     }
 
@@ -3514,20 +3573,28 @@
       if (openWaAfter) {
         const mapLink = (typeof customerInfo.lat === "number" && typeof customerInfo.lng === "number")
           ? ("https://maps.google.com/?q=" + customerInfo.lat.toFixed(6) + "," + customerInfo.lng.toFixed(6))
-          : "غير محدد";
-        const msg = [
-          "طلب جديد من *AL-Saad Shop* (السعد شوب)",
-          "• كود الطلب: *" + uniqueCode + "*",
-          "• الاسم: " + nameVal,
-          "• التليفون: " + phoneVal,
-          "• العنوان: " + addressVal,
-          "• الخريطة: " + mapLink,
-          "",
-          ...cartSnapshot.map((it, i) => (i + 1) + ". " + it.name + " (" + (it.color || "") + " - " + (it.size || "") + ") × " + it.qty + " = " + (it.price * it.qty) + " " + currencyLabel),
-          "",
-          "*الإجمالي: " + total.toLocaleString("ar-EG") + " " + currencyLabel + "*"
-        ].join("\n");
-        openWhatsApp(msg);
+          : "";
+        const msgLines = [
+          "✨ *طلب جديد — AL-Saad Shop* ✨",
+          "━━━━━━━━━━━━━━━━━━━━",
+          "🔖 كود الطلب: *" + uniqueCode + "*",
+          "👤 الاسم: " + nameVal,
+          "📱 التليفون: " + phoneVal,
+          "📍 العنوان: " + addressVal
+        ];
+        if (mapLink) msgLines.push("🗺️ الخريطة: " + mapLink);
+        msgLines.push("━━━━━━━━━━━━━━━━━━━━");
+        cartSnapshot.forEach((it, i) => {
+          const meta = [it.color, it.size].filter(Boolean).join(" • ");
+          msgLines.push(
+            (i + 1) + ". *" + it.name + "*" +
+            (meta ? " (" + meta + ")" : "") +
+            " × " + it.qty + " = " + (it.price * it.qty).toLocaleString("ar-EG") + " " + currencyLabel
+          );
+        });
+        msgLines.push("━━━━━━━━━━━━━━━━━━━━");
+        msgLines.push("💰 *الإجمالي: " + total.toLocaleString("ar-EG") + " " + currencyLabel + "*");
+        openWhatsApp(msgLines.join("\n"));
       }
 
       showPage("storePage");
@@ -3562,31 +3629,31 @@
       }
       const mapText = (typeof cust.lat === "number" && typeof cust.lng === "number")
         ? ("https://maps.google.com/?q=" + cust.lat.toFixed(6) + "," + cust.lng.toFixed(6))
-        : "غير محدد على الخريطة";
+        : "";
 
       const itemsLines = (ord.items || []).map((it, idx) => {
-        const meta = [it.color, it.size].filter(Boolean).join(" - ");
+        const meta = [it.color, it.size].filter(Boolean).join(" • ");
         return (
-          (idx + 1) + ". *" + it.name + "* (" + (meta || "أساسي") + ") — الكمية: " + it.qty + " × " + it.price + " " + currencyLabel
+          (idx + 1) + ". *" + it.name + "*" +
+          (meta ? " (" + meta + ")" : "") +
+          " — الكمية: " + it.qty + " × " + it.price.toLocaleString("ar-EG") + " " + currencyLabel
         );
       }).join("\n");
 
-      const msg = [
-        "تم *تأكيد طلبك* من *AL-Saad Shop* (السعد شوب)",
-        "• كود الطلب الخاص: *" + (ord.orderCode || "---") + "*",
-        "• حالة الطلب: *" + (ord.status || "جاري التوصيل") + "*",
-        "• الاسم: *" + (cust.name || "عميل") + "*",
-        "• رقم التليفون: " + (cust.phone || "---"),
-        "• العنوان بالتفصيل: " + (cust.address || "---"),
-        "• موقع الخريطة: " + mapText,
-        "",
-        "تفاصيل الطلب:",
-        itemsLines,
-        "",
-        "*الإجمالي: " + ord.total + " " + currencyLabel + "*"
-      ].join("\n");
+      const lines = [
+        "✨ *تم تأكيد طلبك — AL-Saad Shop* ✨",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "🔖 كود الطلب: *" + (ord.orderCode || "---") + "*",
+        "📦 الحالة: *" + (ord.status || "جاري التوصيل") + "*",
+        "👤 الاسم: *" + (cust.name || "عميل") + "*",
+        "📱 التليفون: " + (cust.phone || "---"),
+        "📍 العنوان: " + (cust.address || "---")
+      ];
+      if (mapText) lines.push("🗺️ الخريطة: " + mapText);
+      lines.push("━━━━━━━━━━━━━━━━━━━━", itemsLines, "━━━━━━━━━━━━━━━━━━━━");
+      lines.push("💰 *الإجمالي: " + Number(ord.total || 0).toLocaleString("ar-EG") + " " + currencyLabel + "*");
 
-      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
+      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n"));
       window.open(waUrl, "_blank", "noopener");
     }
 
@@ -4549,7 +4616,34 @@
       return true;
     }
 
+    async function hydrateFromIndexedDBIfEmpty() {
+      if (products.length > 0) return;
+      const idbProds = await readIDB(K_PRODS);
+      if (Array.isArray(idbProds) && idbProds.length > 0) {
+        products = idbProds.map((item, i) => normalizeProduct(item, i));
+        isInitialCatalogLoading = false;
+      }
+      const idbCats = await readIDB(K_CATS);
+      if (Array.isArray(idbCats) && idbCats.length > 0) {
+        customCategories = Array.from(new Set([...customCategories, ...idbCats]));
+      }
+      const idbOrders = await readIDB(K_ORDERS);
+      if (Array.isArray(idbOrders) && idbOrders.length > 0) {
+        mergeOrdersList(idbOrders);
+      }
+      const idbLogo = await readIDB(K_LOGO);
+      if (typeof idbLogo === "string" && idbLogo) {
+        writeStore(K_LOGO, idbLogo);
+        applyLogo();
+      }
+    }
+
     async function loadExternalJsonIfAvailable(force = false) {
+      await hydrateFromIndexedDBIfEmpty();
+      renderCats();
+      renderGrid();
+      refreshCart();
+
       const endpoints = [
         "./products.json?t=" + Date.now(),
         "https://raw.githubusercontent.com/" + GH_OWNER + "/" + GH_REPO + "/" + GH_BRANCH + "/" + GH_FILE_PATH + "?t=" + Date.now(),
@@ -4576,7 +4670,7 @@
         } catch (_) {}
       }
 
-      const localBackup = readStore(K_BACKUP_LOCAL, null);
+      const localBackup = readStore(K_BACKUP_LOCAL, null) || (await readIDB(K_BACKUP_LOCAL));
       if (localBackup && products.length === 0 && Array.isArray(localBackup.products) && localBackup.products.length > 0) {
         applyCatalogPayload(localBackup, true);
         renderCats();
