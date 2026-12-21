@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>السعد شوب | AL-Saad Shop — منتجات فرعونية وجلاليب مصرية وبشت يدوي</title>
-  <meta name="description" content="متجر السعد شوب AL-Saad Shop في 77 شارع جوهر القائد، بجوار مطعم العهد الجديد لبيع المنتجات الفرعونية والجلاليب المصرية والبشت اليدوي." />
-  <meta name="keywords" content="السعد شوب, AL-Saad Shop, جلاليب مصرية, جلاليب يدوي, بشت يدوي, منتجات فرعونية, الحسين, جوهر القائد" />
+  <meta name="description" content="متجر السعد شوب AL-Saad Shop لبيع المنتجات الفرعونية والجلاليب المصرية والبشت اليدوي." />
+  <meta name="keywords" content="السعد شوب, AL-Saad Shop, جلاليب مصرية, جلاليب يدوي, بشت يدوي, منتجات فرعونية, الحسين" />
   <link rel="canonical" href="https://uouo0112573-ship-it.github.io/AL-saad.shop/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_AR" />
   <meta property="og:site_name" content="AL-Saad Shop | السعد شوب" />
   <meta property="og:title" content="السعد شوب | AL-Saad Shop" />
-  <meta property="og:description" content="تشكيلة منتجات فرعونية وجلاليب مصرية وبشت يدوي من AL-Saad Shop — 77 شارع جوهر القائد، بجوار مطعم العهد الجديد." />
+  <meta property="og:description" content="تشكيلة منتجات فرعونية وجلاليب مصرية وبشت يدوي من AL-Saad Shop." />
   <meta property="og:url" content="https://uouo0112573-ship-it.github.io/AL-saad.shop/" />
   <meta property="og:image" content="https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -1391,6 +1391,12 @@
       color: var(--gold-bright);
     }
 
+    .footer-address {
+      margin-top: 5px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
     .footer-links {
       margin-top: 8px;
       display: flex;
@@ -1413,7 +1419,7 @@
   </style>
 </head>
 <body>
-  <div class="promo-strip">✨ AL-Saad Shop — 77 شارع جوهر القائد، بجوار مطعم العهد الجديد ✨</div>
+  <div class="promo-strip">✨ AL-Saad Shop — منتجات فرعونية وجلاليب مصرية وبشت يدوي ✨</div>
 
   <header class="topbar">
     <button type="button" class="top-btn" id="menuOpenBtn">☰ القائمة</button>
@@ -1452,8 +1458,7 @@
       <div class="hero-overlay">
         <div>
           <h1 class="hero-welcome">أهلاً بيك في <span>AL-Saad Shop</span> ✨</h1>
-          <p class="hero-copy">نوّرت مكانك في 77 شارع جوهر القائد، بجوار مطعم العهد الجديد.
-هنا هتلاقي تشكيلة مميزة من المنتجات الفرعونية والجلاليب المصرية والبشوت اليدوية بتفاصيل تليق بذوقك.</p>
+          <p class="hero-copy">هنا هتلاقي تشكيلة مميزة من المنتجات الفرعونية والجلاليب المصرية والبشوت اليدوية بتفاصيل تليق بذوقك.</p>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn-wa" id="heroWaBtn">تواصل واتساب</button>
@@ -1484,8 +1489,8 @@
         <p>تفاصيل يدوية متقنة وخامات مريحة للمناسبات واللبس اليومي.</p>
       </div>
       <div class="info-card">
-        <h3>العنوان والفرع</h3>
-        <p>77 شارع جوهر القائد، بجوار مطعم العهد الجديد، القاهرة.</p>
+        <h3>منتجات فرعونية</h3>
+        <p>قطع مختارة بعناية بتشطيب مميز وهدايا تذكارية.</p>
       </div>
       <div class="info-card">
         <h3>الطلب والدفع</h3>
@@ -1836,7 +1841,8 @@
   </section>
 
   <footer>
-    <strong>AL-Saad Shop</strong> — السعد شوب • 77 شارع جوهر القائد، بجوار مطعم العهد الجديد
+    <strong>AL-Saad Shop</strong> — السعد شوب
+    <div class="footer-address">عنوان المحل: 77 شارع جوهر القائد، بجوار مطعم العهد الجديد، القاهرة</div>
     <div class="footer-links">
       <button type="button" class="footer-link-btn" id="footerWaBtn">تواصل واتساب</button>
       <button type="button" class="footer-link-btn" data-info="terms">الشروط والأحكام</button>
@@ -2020,7 +2026,6 @@
         }
         window.localStorage.setItem(key + "__meta", JSON.stringify({ chunks: totalChunks }));
       } catch (_) {
-        // إنشاء تلقائي لملف/شريحة جديدة في المساحة بصمت بدون أي رسالة للمستخدم أو المشرف
         try {
           clearChunkedKey(key);
           slotCursor = (slotCursor + 1) % 8;
@@ -2206,7 +2211,6 @@
       window.open(webUrl, "_blank", "noopener");
     }
 
-    // صيغة رسالة واتساب: المستخدم هو الذي يرسل الاستفسار/الطلب ليك (وليس ترحيباً منك له)
     function buildCartWhatsAppMessage() {
       const lines = [
         "السلام عليكم، أنا حابب أستفسر عن المنتجات في *AL-Saad Shop* (السعد شوب)."
@@ -3569,7 +3573,6 @@
 
       const msg = [
         "تم *تأكيد طلبك* من *AL-Saad Shop* (السعد شوب)",
-        "• العنوان: " + SHOP_ADDRESS_AR,
         "• كود الطلب الخاص: *" + (ord.orderCode || "---") + "*",
         "• حالة الطلب: *" + (ord.status || "جاري التوصيل") + "*",
         "• الاسم: *" + (cust.name || "عميل") + "*",
@@ -3738,7 +3741,7 @@
         title.textContent = "عن المتجر";
         const p = document.createElement("p");
         p.style.fontSize = "0.88rem";
-        p.textContent = "AL-Saad Shop (السعد شوب) في " + SHOP_ADDRESS_AR + " متخصص في المنتجات الفرعونية والجلاليب المصرية والبشوت اليدوية.";
+        p.textContent = "AL-Saad Shop (السعد شوب) متخصص في المنتجات الفرعونية والجلاليب المصرية والبشوت اليدوية.";
         body.appendChild(p);
       } else if (kind === "terms") {
         title.textContent = "الشروط والأحكام";
