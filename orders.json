@@ -5,7 +5,7 @@
       "orderCode": "ORD-589898M",
       "date": "٢١‏/١٢‏/٢٠٢٦، ٦:٠٨:٢٧ ص",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "عبدالله سيد",
         "phone": "01147241632",
