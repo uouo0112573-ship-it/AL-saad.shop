@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-22T03:26:00.382Z",
-  "updatedAt": 1797898451982,
+  "savedAt": "2026-12-22T03:27:16.754Z",
+  "updatedAt": 1797910027127,
   "currency": "ج.م",
   "whatsappPhone": "01147241632",
   "categories": [
@@ -228,6 +228,27 @@
       "total": 360
     }
   ],
-  "supervisors": [],
+  "supervisors": [
+    {
+      "name": "محمود",
+      "code": "2001",
+      "pass": "2000"
+    },
+    {
+      "name": "احمد هشام",
+      "code": "2002",
+      "pass": "2000"
+    },
+    {
+      "name": "إبراهيم",
+      "code": "2003",
+      "pass": "2000"
+    },
+    {
+      "name": "عبده",
+      "code": "2004",
+      "pass": "2000"
+    }
+  ],
   "logo": "https://cdn.imagetourls.com/image/19DE2BhL4.png"
 }
