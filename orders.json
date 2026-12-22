@@ -59,7 +59,7 @@
       "orderCode": "ORD-623602S",
       "date": "٢١‏/١٢‏/٢٠٢٦، ٦:٤٣:٢٩ م",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "عبدالله سيد",
         "phone": "01102027411",
@@ -86,7 +86,7 @@
       "orderCode": "ORD-822167C",
       "date": "٢١‏/١٢‏/٢٠٢٦، ٤:٣٢:٤٧ م",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "عبدالله سيد",
         "phone": "01102027411",
