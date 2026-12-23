@@ -4580,7 +4580,26 @@
         openSupervisorPage();
       }
     }
-
+async function saadForceOrder(orderData) {
+  const url = "https://lively-surf-84ea.uouo0112573-20a.workers.dev/orders";
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      status: "مؤكد من الزبون",
+      customer: {
+        name: orderData.name || "زائر",
+        phone: orderData.phone || "",
+        address: orderData.address || ""
+      },
+      items: orderData.items || [],
+      total: Number(orderData.total || 0)
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) throw new Error(data.error || "فشل");
+  return data.order;
+}
     applyLogo();
     updateAuthButtons();
     syncAdminPickers();
@@ -4588,10 +4607,7 @@
     renderCats();
     renderGrid();
     refreshCart();
-    loadExternalJsonIfAvailable(false);
-  </script>
-</body>
-      loadExternalJsonIfAvailable(false);
+        loadExternalJsonIfAvailable(false);
   </script>
   <script src="./logo-data.js"></script>
 </body>
