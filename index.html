@@ -3488,7 +3488,31 @@ Gulf • Egyptian • Handmade Jalabiyas.</p>
       });
       writeStore(K_ORDERS, orders);
       saveLocalBackupSnapshot();
+const newOrderObj = orders[0];
+if (ORDERS_ENDPOINT && newOrderObj) {
+  const customer = newOrderObj.customer || {};
+  const itemsSummary = (newOrderObj.items || [])
+    .map((item, index) => {
+      const details = [item.color, item.size].filter(Boolean).join(" • ");
+      return `${index + 1}. ${item.name}${details ? ` (${details})` : ""} ×${item.qty || 1}`;
+    })
+    .join("\n");
 
+  fetch(ORDERS_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      orderCode: newOrderObj.orderCode,
+      date: newOrderObj.date,
+      status: newOrderObj.status,
+      total: newOrderObj.total,
+      customerName: customer.name || "",
+      customerPhone: customer.phone || "",
+      customerAddress: customer.address || "",
+      items: itemsSummary
+    })
+  }).catch((err) => console.error("Formspree error:", err));
+}
       cart = [];
       writeStore(K_CART, cart);
       document.getElementById("agreeTermsCheck").checked = false;
