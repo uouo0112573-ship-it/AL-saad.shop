@@ -3493,7 +3493,15 @@
       refreshCart();
       showToast("تم حفظ الطلب بكود خاص: " + uniqueCode);
       await syncOrdersWithGitHub(false);
-
+try {
+  await saadForceOrder({
+    name: customerInfo.name,
+    phone: customerInfo.phone,
+    address: customerInfo.address,
+    items: cartSnapshot,
+    total
+  });
+} catch (e) {}
       showPage("storePage");
       openInfo("orders");
     }
