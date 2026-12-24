@@ -34,7 +34,8 @@
           "qty": 1
         }
       ],
-      "total": 360
+      "total": 360,
+      "deliveredCode": "ORD-918611F"
     },
     {
       "id": "ord_1798116316164",
