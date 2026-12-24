@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-24T12:56:20.666Z",
+  "savedAt": "2026-12-24T12:56:34.277Z",
   "updatedAt": 1798116792399,
   "currency": "ج.م",
   "whatsappPhone": "01147241632",
@@ -180,7 +180,8 @@
           "qty": 1
         }
       ],
-      "total": 360
+      "total": 360,
+      "deliveredCode": "ORD-918611F"
     },
     {
       "id": "ord_1798116316164",
