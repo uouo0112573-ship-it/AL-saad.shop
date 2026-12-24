@@ -44,7 +44,8 @@
           "qty": 1
         }
       ],
-      "total": 820
+      "total": 820,
+      "deliveredCode": "ORD-600153J"
     }
   ],
   "deletedOrderCodes": [
