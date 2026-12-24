@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-24T12:57:28.911Z",
-  "updatedAt": 1798116792399,
+  "savedAt": "2026-12-24T17:00:54.612Z",
+  "updatedAt": 1798127216491,
   "currency": "ج.م",
   "whatsappPhone": "01147241632",
   "categories": [
@@ -146,6 +146,12 @@
     }
   ],
   "orders": [],
-  "supervisors": [],
+  "supervisors": [
+    {
+      "name": "احمد",
+      "code": "20000",
+      "pass": "20000"
+    }
+  ],
   "logo": "https://cdn.imagetourls.com/uploads/tyImg/1a1gSVj7m.png"
 }
