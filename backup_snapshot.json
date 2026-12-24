@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-24T18:53:48.147Z",
-  "updatedAt": 1798138281580,
+  "savedAt": "2026-12-24T21:46:05.494Z",
+  "updatedAt": 1798148561325,
   "currency": "ج.م",
   "whatsappPhone": "01147241632",
   "categories": [
@@ -151,7 +151,7 @@
       "orderCode": "ORD-291410P",
       "date": "٢٤‏/١٢‏/٢٠٢٦، ٨:٥٣:٠٤ م",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "محمد احم",
         "phone": "01125731658",
