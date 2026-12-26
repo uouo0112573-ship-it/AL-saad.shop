@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-25T16:59:43.577Z",
-  "updatedAt": 1798148831647,
+  "savedAt": "2026-12-26T00:17:48.324Z",
+  "updatedAt": 1798222932723,
   "currency": "ج.م",
   "whatsappPhone": "01147241632",
   "categories": [
@@ -151,7 +151,7 @@
       "orderCode": "ORD-686272N",
       "date": "٢٥‏/١٢‏/٢٠٢٦، ٦:٥٩:٣٣ م",
       "status": "جاري التوصيل",
-      "supConfirmed": false,
+      "supConfirmed": true,
       "customer": {
         "name": "محمد احم",
         "phone": "01125731658",
